@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Field Setup</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://kit.fontawesome.com/a076d05399.js"></script>
+</head>
+<body>
+    <header>
+        <h1>Field Setup</h1>
+    </header>
+    <nav>
+        <ul class="menu">
+            <li data-feature="home_view">
+                <a href="index.html"><i class="fas fa-home"></i> Home</a>
+            </li>
+            <li class="menu-dropdown" data-feature="health_view">
+                <a href="#"><i class="fas fa-heartbeat"></i> Health</a>
+                <ul class="submenu">
+                    <li><a href="health_overview.html">Overview</a></li>
+                    <li><a href="health_reports.html">Reports</a></li>
+                </ul>
+            </li>
+            <li class="menu-dropdown" data-feature="settings_view">
+                <a href="#"><i class="fas fa-cogs"></i> Settings</a>
+                <ul class="submenu">
+                    <li><a href="settings_general.html">General</a></li>
+                    <li><a href="settings_advanced.html">Advanced</a></li>
+                </ul>
+            </li>
+        </ul>
+    </nav>
+    <main>
+        <section>
+            <h2>Field Setup</h2>
+            <form>
+                <label for="field-name">Field Name:</label>
+                <input type="text" id="field-name" name="field-name">
+                <label for="field-type">Field Type:</label>
+                <select id="field-type" name="field-type">
+                    <option value="text">Text</option>
+                    <option value="number">Number</option>
+                    <option value="date">Date</option>
+                </select>
+                <button type="submit">Save</button>
+            </form>
+        </section>
+    </main>
+    <footer>
+        <p>&copy; 2023 Field Setup. All rights reserved.</p>
+    </footer>
+</body>
+</html>

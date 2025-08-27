@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Access Denied - Dreamex Datalab HSE</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        .unauthorized-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 2rem;
+        }
+
+        .unauthorized-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            padding: 3rem;
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .unauthorized-icon {
+            font-size: 4rem;
+            color: #e74c3c;
+            margin-bottom: 1.5rem;
+        }
+
+        .unauthorized-title {
+            font-size: 2rem;
+            color: #2c3e50;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .unauthorized-message {
+            color: #6c757d;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+        }
+
+        .unauthorized-reasons {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 2rem 0;
+            text-align: left;
+        }
+
+        .unauthorized-reasons h4 {
+            color: #495057;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .unauthorized-reasons ul {
+            margin: 0;
+            padding-left: 1.5rem;
+            color: #6c757d;
+        }
+
+        .unauthorized-reasons li {
+            margin-bottom: 0.5rem;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 2rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0056b3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #545b62;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #1e7e34;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+        }
+
+        .contact-info {
+            background: #e8f4fd;
+            border: 1px solid #bee5eb;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            text-align: left;
+        }
+
+        .contact-info h4 {
+            color: #0c5460;
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .contact-info p {
+            color: #0c5460;
+            margin: 0;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .unauthorized-container {
+                padding: 1rem;
+            }
+
+            .unauthorized-card {
+                padding: 2rem;
+            }
+
+            .unauthorized-title {
+                font-size: 1.5rem;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                text-align: center;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="unauthorized-container">
+        <div class="unauthorized-card">
+            <div class="unauthorized-icon">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            
+            <h1 class="unauthorized-title">Access Denied</h1>
+            
+            <p class="unauthorized-message">
+                You don't have permission to access this resource. This could be due to several reasons.
+            </p>
+
+            <div class="unauthorized-reasons">
+                <h4><i class="fas fa-info-circle"></i> Possible Reasons:</h4>
+                <ul>
+                    <li>Your account is not associated with any company</li>
+                    <li>Your company account is inactive or pending approval</li>
+                    <li>You don't have the required role permissions</li>
+                    <li>Your session has expired</li>
+                    <li>The page requires elevated access privileges</li>
+                </ul>
+            </div>
+
+            <div class="action-buttons">
+                <a href="login.html" class="btn btn-primary">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Login Again
+                </a>
+                
+                <a href="company-registration.html" class="btn btn-success">
+                    <i class="fas fa-building"></i>
+                    Register Company
+                </a>
+                
+                <button onclick="history.back()" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i>
+                    Go Back
+                </button>
+            </div>
+
+            <div class="contact-info">
+                <h4><i class="fas fa-headset"></i> Need Help?</h4>
+                <p>
+                    If you believe this is an error, please contact your system administrator 
+                    or company admin to verify your account permissions and company association.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check if user is logged in and show appropriate message
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentUser = localStorage.getItem('currentUser');
+            const messageElement = document.querySelector('.unauthorized-message');
+            
+            if (currentUser) {
+                try {
+                    const userData = JSON.parse(currentUser);
+                    if (!userData.companyId) {
+                        messageElement.innerHTML = `
+                            Hello <strong>${userData.name || userData.email}</strong>, 
+                            your account is not associated with any company. 
+                            Please contact your administrator or register your company to gain access.
+                        `;
+                    } else {
+                        messageElement.innerHTML = `
+                            Hello <strong>${userData.name || userData.email}</strong>, 
+                            you don't have permission to access this resource. 
+                            Please contact your company administrator to verify your role permissions.
+                        `;
+                    }
+                } catch (error) {
+                    console.error('Error parsing user data:', error);
+                }
+            }
+        });
+
+        // Auto-redirect after 30 seconds if no action taken
+        setTimeout(() => {
+            const currentUser = localStorage.getItem('currentUser');
+            if (currentUser) {
+                // If user is logged in, go to users page
+                window.location.href = 'users.html';
+            } else {
+                // If not logged in, go to login page
+                window.location.href = 'login.html';
+            }
+        }, 30000);
+    </script>
+</body>
+</html>

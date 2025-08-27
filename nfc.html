@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>NFC Unlock</title>
+</head>
+<body>
+  <h2>Tap your NFC card to access</h2>
+  <button id="nfcScan">Scan NFC</button>
+  <p id="status"></p>
+
+  <script>
+    document.getElementById('nfcScan').addEventListener('click', async () => {
+      if ('NDEFReader' in window) {
+        const reader = new NDEFReader();
+        try {
+          await reader.scan();
+          reader.onreading = event => {
+            const uid = event.serialNumber;
+            const authorizedIds = ['04A224E9052780']; // Replace with your real UID
+
+            if (authorizedIds.includes(uid)) {
+              document.getElementById('status').textContent = "Access granted. Redirecting...";
+              window.location.href = "https://your-site.com/dashboard.html";
+            } else {
+              document.getElementById('status').textContent = "Access denied.";
+            }
+          };
+        } catch (error) {
+          console.error("NFC Error:", error);
+          document.getElementById('status').textContent = "NFC scan failed.";
+        }
+      } else {
+        alert("NFC not supported in this browser or device.");
+      }
+    });
+  </script>
+</body>
+</html>

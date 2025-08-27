@@ -1,0 +1,3176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super Admin Dashboard - Dreamex Datalab</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        /* Super Admin Container */
+        .super-admin-container {
+            padding: 2rem;
+            width: 100%;
+            margin: 0;
+        }
+
+        .page-header {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .page-subtitle {
+            color: #6c757d;
+            font-size: 1.1rem;
+            margin: 0;
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #495057;
+            font-weight: 500;
+        }
+
+        .stat-number {
+            background: #007bff;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        /* Controls Section */
+        .controls-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .search-export-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .search-wrapper {
+            position: relative;
+            flex: 1;
+            max-width: 400px;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6c757d;
+            z-index: 1;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.75rem 0.75rem 0.75rem 2.5rem;
+            border: 1px solid #ced4da;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0056b3;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #1e7e34;
+        }
+
+        /* Tab Navigation Styles */
+        .content-tabs {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .tab-navigation {
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+            display: flex;
+            padding: 0;
+        }
+
+        .tab-nav-btn {
+            background: none;
+            border: none;
+            padding: 1rem 2rem;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #6c757d;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-nav-btn:hover {
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        .tab-nav-btn.active {
+            background: white;
+            color: #007bff;
+            border-bottom-color: #007bff;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 1.5rem;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Users Table Styles */
+        .users-table-container {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            overflow: hidden;
+            margin-top: 1rem;
+        }
+
+        .users-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .users-table th {
+            background: #f8f9fa;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: #495057;
+            border-bottom: 2px solid #e9ecef;
+            white-space: nowrap;
+        }
+
+        .users-table td {
+            padding: 1rem;
+            border-bottom: 1px solid #e9ecef;
+            vertical-align: middle;
+        }
+
+        .users-table tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .user-name-cell {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .role-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-transform: capitalize;
+            display: inline-block;
+        }
+
+        .role-badge.admin {
+            background: #dc3545;
+            color: white;
+        }
+
+        .role-badge.company-admin {
+            background: #6f42c1;
+            color: white;
+        }
+
+        .role-badge.manager {
+            background: #fd7e14;
+            color: white;
+        }
+
+        .role-badge.user {
+            background: #28a745;
+            color: white;
+        }
+
+        .role-badge.viewer {
+            background: #6c757d;
+            color: white;
+        }
+
+        .last-login-cell {
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+
+        .company-info-header {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .company-info-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin: 0;
+        }
+
+        .back-to-companies {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .back-to-companies:hover {
+            background: #5a6268;
+        }
+        .loading-container {
+            text-align: center;
+            padding: 3rem;
+            color: #6c757d;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #e9ecef;
+            border-top: 4px solid #007bff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #6c757d;
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+
+        /* Companies Table Styles */
+
+        .companies-table-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+            margin-top: 1.5rem;
+        }
+
+        .companies-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .companies-table th {
+            background: #f8f9fa;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: #495057;
+            border-bottom: 2px solid #e9ecef;
+            white-space: nowrap;
+        }
+
+        .companies-table th:first-child {
+            width: 40px;
+            text-align: center;
+        }
+
+        .companies-table td {
+            padding: 1rem;
+            border-bottom: 1px solid #e9ecef;
+            vertical-align: top;
+        }
+
+        .companies-table tbody tr:hover {
+            background: #f8f9fa;
+            cursor: pointer;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: all 0.2s ease;
+        }
+
+        .companies-table tbody tr {
+            transition: all 0.2s ease;
+        }
+
+        .company-name-cell {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .company-id-badge {
+            font-family: 'Courier New', monospace;
+            background: #e9ecef;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            color: #495057;
+            display: inline-block;
+            margin-bottom: 0.25rem;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            display: inline-block;
+        }
+
+        .status-badge.active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-badge.inactive {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-badge.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .table-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .table-action-btn {
+            padding: 0.5rem 0.75rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            text-decoration: none;
+            min-width: 70px;
+            justify-content: center;
+        }
+
+        .table-btn-primary {
+            background: #007bff;
+            color: white;
+        }
+
+        .table-btn-primary:hover {
+            background: #0056b3;
+            transform: translateY(-1px);
+        }
+
+        .table-btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .table-btn-success:hover {
+            background: #1e7e34;
+            transform: translateY(-1px);
+        }
+
+        .table-btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .table-btn-danger:hover {
+            background: #c82333;
+            transform: translateY(-1px);
+        }
+
+        .email-cell {
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            color: #495057;
+        }
+
+        .industry-cell {
+            max-width: 150px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            color: #495057;
+        }
+
+        .date-cell {
+            font-size: 0.9rem;
+            color: #6c757d;
+            white-space: nowrap;
+        }
+
+        .users-cell {
+            text-align: center;
+            font-weight: 500;
+            color: #495057;
+        }
+
+        .subscription-badge {
+            padding: 0.25rem 0.5rem;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            background: #f8f9fa;
+            color: #495057;
+            font-weight: 500;
+            text-transform: capitalize;
+        }
+
+        .subscription-badge.basic {
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        .subscription-badge.professional {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .subscription-badge.premium {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .subscription-badge.enterprise {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .quota-display {
+            padding: 0.25rem 0.5rem;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .quota-normal {
+            background: #e8f5e8;
+            color: #2d5f2d;
+        }
+
+        .quota-exceeded {
+            background: #ffe6e6;
+            color: #cc0000;
+        }
+
+        .quota-cell {
+            text-align: center;
+            min-width: 80px;
+        }
+
+        @media (max-width: 768px) {
+            .companies-table {
+                font-size: 0.8rem;
+            }
+            
+            .companies-table th,
+            .companies-table td {
+                padding: 0.5rem;
+            }
+            
+            .email-cell,
+            .industry-cell {
+                max-width: 100px;
+            }
+
+            .quota-cell {
+                min-width: 70px;
+            }
+            
+            .table-actions {
+                flex-direction: column;
+                gap: 0.25rem;
+            }
+
+            .companies-table-container {
+                overflow-x: auto;
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .super-admin-container {
+                padding: 1rem;
+            }
+
+            .stats-bar {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .search-export-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .companies-table {
+                font-size: 0.8rem;
+            }
+            
+            .companies-table th,
+            .companies-table td {
+                padding: 0.5rem;
+            }
+            
+            .email-cell,
+            .industry-cell {
+                max-width: 100px;
+            }
+            
+            .table-actions {
+                flex-direction: column;
+                gap: 0.25rem;
+            }
+
+            .table-action-btn {
+                font-size: 0.7rem;
+                padding: 0.4rem 0.5rem;
+                min-width: 60px;
+            }
+
+            .companies-table-container {
+                overflow-x: auto;
+            }
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            position: relative;
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, #f8f9fa, #ffffff);
+            border-radius: 16px 16px 0 0;
+        }
+
+        .modal-title {
+            margin: 0;
+            color: #2c3e50;
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .close {
+            color: #6c757d;
+            float: right;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0.25rem;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .close:hover {
+            color: #e74c3c;
+            background: rgba(231, 76, 60, 0.1);
+        }
+
+        .modal-body {
+            padding: 2rem;
+        }
+
+        /* Top Navigation Header Styles */
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background: white;
+            border-bottom: 1px solid #e9ecef;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .top-nav-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .header-company-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 2px solid #e9ecef;
+            display: none;
+        }
+
+        .header-company-logo.visible {
+            display: block;
+        }
+
+        .header-logo-placeholder {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            background: #f8f9fa;
+            border: 2px dashed #ced4da;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6c757d;
+            font-size: 1.2rem;
+        }
+
+        .company-name-header {
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 1.1rem;
+        }
+
+        .top-nav-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        /* Notification Styles */
+        .notifications {
+            position: relative;
+        }
+
+        .notification-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 8px;
+            transition: background-color 0.2s;
+            position: relative;
+            font-size: 1.2rem;
+            color: #6c757d;
+        }
+
+        .notification-btn:hover {
+            background: #f8f9fa;
+            color: #495057;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #dc3545;
+            color: white;
+            border-radius: 50%;
+            min-width: 18px;
+            height: 18px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .notification-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            width: 320px;
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            display: none;
+            z-index: 1000;
+        }
+
+        .notification-header {
+            padding: 1rem;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .notification-header h3 {
+            margin: 0;
+            font-size: 1rem;
+            color: #2c3e50;
+        }
+
+        .mark-all-read {
+            background: none;
+            border: none;
+            color: #007bff;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .mark-all-read:hover {
+            text-decoration: underline;
+        }
+
+        .notification-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        /* User Profile Styles */
+        .user-profile {
+            position: relative;
+        }
+
+        .profile-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            border-radius: 50%;
+            overflow: hidden;
+            width: 40px;
+            height: 40px;
+        }
+
+        .profile-btn img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            display: none;
+            z-index: 1000;
+            min-width: 180px;
+        }
+
+        .profile-dropdown ul {
+            list-style: none;
+            margin: 0;
+            padding: 0.5rem 0;
+        }
+
+        .profile-dropdown li {
+            margin: 0;
+        }
+
+        .profile-dropdown a {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            text-decoration: none;
+            color: #495057;
+            transition: background-color 0.2s;
+        }
+
+        .profile-dropdown a:hover {
+            background: #f8f9fa;
+            color: #2c3e50;
+        }
+
+        .profile-dropdown i {
+            width: 16px;
+            font-size: 0.9rem;
+        }
+
+        /* Profile dropdown user info section */
+        .profile-dropdown .user-info {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #e9ecef;
+            background: #f8f9fa;
+        }
+
+        .profile-dropdown .user-name {
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 0.9rem;
+            margin: 0;
+            line-height: 1.2;
+        }
+
+        .profile-dropdown .user-email {
+            color: #6c757d;
+            font-size: 0.8rem;
+            margin: 0;
+            line-height: 1.2;
+            word-break: break-word;
+        }
+
+        /* Enhanced profile button hover effect */
+        .profile-btn:hover {
+            transform: scale(1.05);
+            transition: transform 0.2s ease;
+        }
+
+        .profile-btn img {
+            border: 2px solid transparent;
+            transition: border-color 0.2s ease;
+        }
+
+        .profile-btn:hover img {
+            border-color: #007bff;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Left Sidebar -->
+        <nav class="sidebar">
+            <div class="logo">
+                <h2>Dreamex Datalab</h2>
+            </div>
+            <ul class="menu" id="roleBasedMenu">
+                <li data-feature="home_view" data-requires-permission="home_view"><a href="index.html"><i class="fas fa-home"></i> Home</a></li>
+                <li class="menu-dropdown" data-feature="health_view" data-requires-permission="health_view">
+                    <a href="#"><i class="fas fa-medkit"></i> Health</a>
+                    <ul class="submenu">
+                        <li data-feature="health_assessment_view" data-requires-permission="health_assessment_view"><a href="health-assessment.html">Assessment</a></li>
+                        <li data-feature="health_consultation_view" data-requires-permission="health_consultation_view"><a href="health-consultation.html">Consultation</a></li>
+                        <li data-feature="medical_folder_view" data-requires-permission="medical_folder_view"><a href="medical-folder.html">Medical Folder</a></li>
+                    </ul>
+                </li>
+                <li class="menu-dropdown" data-feature="safety_view" data-requires-permission="safety_view">
+                    <a href="#"><i class="fas fa-shield-alt"></i> Safety</a>
+                    <ul class="submenu">
+                        <li data-feature="training_view" data-requires-permission="training_view"><a href="trainingboard.html">Training</a></li>
+                        <li data-feature="risk_view" data-requires-permission="risk_view"><a href="riskboard.html">Risk Management</a></li>
+                        <li data-feature="jsa_view" data-requires-permission="jsa_view"><a href="jsaboard.html">Job Safety Analysis</a></li>
+                        <li data-feature="ptw_view" data-requires-permission="ptw_view"><a href="ptwboard.html">Permit to Work</a></li>
+                        <li data-feature="incident_view" data-requires-permission="incident_view"><a href="incidentboard.html">Incident Reports</a></li>
+                        <li data-feature="inspection_view" data-requires-permission="inspection_view"><a href="inspectionboard.html">Inspection</a></li>
+                        <li data-feature="audit_view" data-requires-permission="audit_view"><a href="auditboard.html">Audit</a></li>
+                    </ul>
+                </li>
+                <li class="menu-dropdown" data-feature="hr_view" data-requires-permission="hr_view">
+                    <a href="#"><i class="fas fa-users"></i> Human Capital</a>
+                    <ul class="submenu">
+                        <li data-feature="staff_management_view" data-requires-permission="staff_management_view"><a href="staff.html">Staffing</a></li>
+                        <li data-feature="recruitment_view" data-requires-permission="recruitment_view"><a href="recruitboard.html">Recruitment</a></li>
+                        <li data-feature="kpi_management_view" data-requires-permission="kpi_management_view"><a href="kpi.html">KPI Management</a></li>
+                        <li data-feature="onboarding_management_view" data-requires-permission="onboarding_management_view"><a href="onboard.html">Employee Onboarding</a></li>
+                        <li data-feature="training_management_view" data-requires-permission="training_management_view"><a href="trainingboard.html">Training Management</a></li>
+                        <li data-feature="salary_management_view" data-requires-permission="salary_management_view"><a href="salary.html">Salary Management</a></li>
+                    </ul>
+                </li>
+                <li class="menu-dropdown" data-feature="environment_view" data-requires-permission="environment_view">
+                    <a href="#"><i class="fas fa-leaf"></i> Environment</a>
+                    <ul class="submenu">
+                        <li data-feature="water_view" data-requires-permission="water_view"><a href="waterboard.html">Water Quality</a></li>
+                    </ul>
+                </li>
+                <li class="menu-dropdown" data-feature="security_view" data-requires-permission="security_view">
+                    <a href="#"><i class="fas fa-lock"></i> Security</a>
+                    <ul class="submenu">
+                        <li data-feature="access_view" data-requires-permission="access_view"><a href="accessboard.html">Access Request</a></li>
+                        <li data-feature="removal_view" data-requires-permission="removal_view"><a href="removalboard.html">Property Removal</a></li>
+                    </ul>
+                </li>
+                <li data-feature="logistics_view" data-requires-permission="logistics_view"><a href="#"><i class="fas fa-truck"></i> Logistics</a></li>
+                <li class="menu-dropdown" data-feature="settings_view" data-requires-permission="settings_view">
+                    <a href="#"><i class="fas fa-cog"></i> Settings</a>
+                    <ul class="submenu">
+                        <li data-feature="account_settings_view" data-requires-permission="account_settings_view"><a href="account.html">Account Settings</a></li>
+                        <li data-feature="company_management_view" data-requires-permission="company_management_view"><a href="companymanagement.html">Company Management</a></li>
+                        <li data-feature="super_admin_view" data-requires-permission="super_admin_view"><a href="super-admin-dashboard.html" class="active">Super Admin Dashboard</a></li>
+                        <li data-feature="approval_settings_view" data-requires-permission="approval_settings_view"><a href="approval-settings.html">Approval Flow Settings</a></li>
+                        <li data-feature="field_setup_view" data-requires-permission="field_setup_view"><a href="fieldsetup.html">Field Setup</a></li>
+                        <li data-feature="preferences_view" data-requires-permission="preferences_view"><a href="preferences.html">Preferences</a></li>
+                        <li data-feature="notification_settings_view" data-requires-permission="notification_settings_view"><a href="notification-settings.html">Notification Settings</a></li>
+                        <li data-feature="audit_log_view" data-requires-permission="audit_log_view"><a href="auditlog.html">Audit Log</a></li>
+                        <li data-feature="user_management_view" data-requires-permission="user_management_view"><a href="users.html">User & Role Management</a></li>
+                        <li data-feature="role_permissions_view" data-requires-permission="role_permissions_view"><a href="roles.html">Role Permissions</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Navigation -->
+            <header class="top-nav">
+                <div class="top-nav-left">
+                    <div id="headerLogoPlaceholder" class="header-logo-placeholder">
+                        <i class="fas fa-crown"></i>
+                    </div>
+                    <span id="headerCompanyName" class="company-name-header">Super Admin Dashboard</span>
+                </div>
+                <div class="top-nav-right">
+                    <div class="notifications">
+                        <button id="notificationBtn" class="notification-btn">
+                            <i class="fas fa-bell"></i>
+                            <span class="notification-badge">0</span>
+                        </button>
+                        <div class="notification-dropdown">
+                            <div class="notification-header">
+                                <h3>Notifications</h3>
+                                <button class="mark-all-read">Mark all as read</button>
+                            </div>
+                            <div class="notification-list">
+                                <!-- Notifications will be dynamically added here -->
+                            </div>
+                        </div>
+                    </div>
+                    <div class="user-profile">
+                        <button id="userProfileBtn" class="profile-btn">
+                            <img src="assets/default-avatar.png" alt="User Avatar">
+                        </button>
+                        <div class="profile-dropdown">
+                            <div style="padding: 0.75rem 1rem; border-bottom: 1px solid #e9ecef; background: #f8f9fa;">
+                                <div style="font-weight: 600; color: #2c3e50; font-size: 0.9rem;" id="userDisplayName">Super Admin</div>
+                                <div style="color: #6c757d; font-size: 0.8rem;" id="userDisplayEmail">admin@dreamexdatalab.com</div>
+                            </div>
+                            <ul>
+                                <li><a href="account.html"><i class="fas fa-user"></i> Account Settings</a></li>
+                                <li><a href="preferences.html"><i class="fas fa-cog"></i> Preferences</a></li>
+                                <li style="border-top: 1px solid #e9ecef; margin-top: 0.5rem; padding-top: 0.5rem;">
+                                    <a href="#" onclick="logout()" style="color: #dc3545;">
+                                        <i class="fas fa-sign-out-alt"></i> Logout
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Super Admin Content -->
+            <div class="super-admin-container">
+                <!-- Page Header -->
+                <div class="page-header">
+                    <h1 class="page-title">
+                        <i class="fas fa-crown"></i>
+                        Super Admin Dashboard
+                    </h1>
+                    <p class="page-subtitle">Global Company Management Portal</p>
+                    
+                    <div class="stats-bar">
+                        <div class="stat-item">
+                            <i class="fas fa-building"></i>
+                            <span>Total Companies:</span>
+                            <span class="stat-number" id="totalCompanies">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <i class="fas fa-users"></i>
+                            <span>Total Users:</span>
+                            <span class="stat-number" id="totalUsers">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Active:</span>
+                            <span class="stat-number" id="activeCompanies">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <i class="fas fa-user"></i>
+                            <span>Admin:</span>
+                            <span class="stat-number" id="adminEmailDisplay" style="background: #28a745; font-size: 0.7rem; max-width: 200px; overflow: hidden; text-overflow: ellipsis;">syllaoussein@yahoo.fr</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Controls Section -->
+                <div class="controls-section">
+                    <div class="search-export-row">
+                        <div class="search-wrapper">
+                            <i class="fas fa-search search-icon"></i>
+                            <input type="text" class="search-input" id="searchInput" placeholder="Search companies by name, admin email, or industry...">
+                        </div>
+                        <div style="display: flex; gap: 1rem;">
+                            <button class="btn btn-primary" onclick="debugData()">
+                                <i class="fas fa-bug"></i>
+                                Debug Data
+                            </button>
+                            <button class="btn btn-success" onclick="logout()">
+                                <i class="fas fa-sign-out-alt"></i>
+                                Logout
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Content Tabs Layout -->
+                <div class="content-tabs">
+                    <!-- Tab Navigation -->
+                    <div class="tab-navigation">
+                        <button class="tab-nav-btn active" id="companiesTabBtn" onclick="switchToTab('companies')">
+                            <i class="fas fa-building"></i>
+                            Companies
+                        </button>
+                        <button class="tab-nav-btn" id="usersTabBtn" onclick="switchToTab('users')">
+                            <i class="fas fa-users"></i>
+                            Users
+                        </button>
+                    </div>
+
+                    <!-- Companies Tab Content -->
+                    <div class="tab-content active" id="companiesTabContent">
+                        <!-- Companies Table -->
+                        <div id="companiesTableContainer" class="companies-table-container" style="display: none;">
+                            <table class="companies-table">
+                                <thead>
+                                    <tr>
+                                        <th>Company</th>
+                                        <th>Admin Email</th>
+                                        <th>Industry</th>
+                                        <th>Status</th>
+                                        <th>Users</th>
+                                        <th>User Quota</th>
+                                        <th>Subscription</th>
+                                        <th>Joined</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="companiesTableBody">
+                                    <!-- Table rows will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Loading State -->
+                        <div id="loadingState" class="loading-container">
+                            <div class="loading-spinner"></div>
+                            <p>Loading companies...</p>
+                        </div>
+
+                        <!-- Empty State -->
+                        <div id="emptyState" class="empty-state" style="display: none;">
+                            <div class="empty-icon">
+                                <i class="fas fa-building"></i>
+                            </div>
+                            <h3>No Companies Found</h3>
+                            <p>No companies match your current search criteria.</p>
+                        </div>
+                    </div>
+
+                    <!-- Users Tab Content -->
+                    <div class="tab-content" id="usersTabContent">
+                        <!-- Company Info Header -->
+                        <div id="companyInfoHeader" class="company-info-header" style="display: none;">
+                            <div>
+                                <h3 class="company-info-title" id="selectedCompanyName">Company Users</h3>
+                                <p style="margin: 0; color: #6c757d; font-size: 0.9rem;" id="selectedCompanyEmail"></p>
+                            </div>
+                            <button class="back-to-companies" onclick="switchToTab('companies')">
+                                <i class="fas fa-arrow-left"></i>
+                                Back to Companies
+                            </button>
+                        </div>
+
+                        <!-- Users Table -->
+                        <div id="usersTableContainer" class="users-table-container" style="display: none;">
+                            <table class="users-table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Role</th>
+                                        <th>Department</th>
+                                        <th>Last Login</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="usersTableBody">
+                                    <!-- User rows will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Users Loading State -->
+                        <div id="usersLoadingState" class="loading-container" style="display: none;">
+                            <div class="loading-spinner"></div>
+                            <p>Loading users...</p>
+                        </div>
+
+                        <!-- Users Empty State -->
+                        <div id="usersEmptyState" class="empty-state" style="display: none;">
+                            <div class="empty-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <h3>No Users Found</h3>
+                            <p>No users found for the selected company or no company selected.</p>
+                        </div>
+
+                        <!-- No Company Selected State -->
+                        <div id="noCompanySelectedState" class="empty-state">
+                            <div class="empty-icon">
+                                <i class="fas fa-hand-pointer"></i>
+                            </div>
+                            <h3>Select a Company</h3>
+                            <p>Click on a company from the Companies tab to view its users.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Company Details Modal -->
+    <div id="companyModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Company Details</h3>
+                <button class="close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Company details will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Company Confirmation Modal -->
+    <div id="deleteCompanyModal" class="modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h3 class="modal-title" style="color: #dc3545;">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Delete Company
+                </h3>
+                <button class="close" onclick="closeDeleteModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="margin-bottom: 1.5rem;">
+                    <p style="font-weight: 600; margin-bottom: 1rem;">You are about to permanently delete:</p>
+                    <div style="background: #f8f9fa; padding: 1rem; border-radius: 8px; border-left: 4px solid #dc3545;">
+                        <strong id="deleteCompanyName"></strong>
+                    </div>
+                </div>
+                
+                <div style="background: #fff3cd; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                    <h4 style="color: #856404; margin: 0 0 0.5rem 0;">
+                        <i class="fas fa-warning"></i> Warning
+                    </h4>
+                    <p style="margin: 0; color: #856404;">This action will permanently:</p>
+                    <ul style="margin: 0.5rem 0 0 1rem; color: #856404;">
+                        <li>Delete all company data</li>
+                        <li>Remove all company users</li>
+                        <li>Delete all company files and documents</li>
+                        <li><strong>This action cannot be undone!</strong></li>
+                    </ul>
+                </div>
+
+                <div style="margin-bottom: 1.5rem;">
+                    <label for="deleteConfirmationInput" style="display: block; margin-bottom: 0.5rem; font-weight: 600;">
+                        Type "DELETE" to confirm:
+                    </label>
+                    <input type="text" id="deleteConfirmationInput" 
+                           style="width: 100%; padding: 0.75rem; border: 2px solid #dc3545; border-radius: 6px; font-size: 1rem;"
+                           placeholder="Type DELETE in capital letters"
+                           autocomplete="off"
+                           spellcheck="false">
+                </div>
+
+                <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                    <button onclick="closeDeleteModal()" 
+                            style="padding: 0.75rem 1.5rem; border: 1px solid #6c757d; background: white; color: #6c757d; border-radius: 6px; cursor: pointer;">
+                        Cancel
+                    </button>
+                    <button id="confirmDeleteBtn" onclick="confirmDeleteCompany()" 
+                            style="padding: 0.75rem 1.5rem; border: none; background: #dc3545; color: white; border-radius: 6px; cursor: pointer;" 
+                            disabled>
+                        <i class="fas fa-trash"></i>
+                        Delete Company
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete User Confirmation Modal -->
+    <div id="deleteUserModal" class="modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h3 class="modal-title" style="color: #dc3545;">
+                    <i class="fas fa-user-times"></i>
+                    Delete User
+                </h3>
+                <button class="close" onclick="closeDeleteUserModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="margin-bottom: 1.5rem;">
+                    <p style="font-weight: 600; margin-bottom: 1rem;">You are about to permanently delete:</p>
+                    <div style="background: #f8f9fa; padding: 1rem; border-radius: 8px; border-left: 4px solid #dc3545;">
+                        <strong id="deleteUserName"></strong>
+                        <div style="font-size: 0.9rem; color: #6c757d; margin-top: 0.25rem;" id="deleteUserEmail"></div>
+                    </div>
+                </div>
+                
+                <div style="background: #fff3cd; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                    <h4 style="color: #856404; margin: 0 0 0.5rem 0;">
+                        <i class="fas fa-warning"></i> Warning
+                    </h4>
+                    <p style="margin: 0; color: #856404;">This action will permanently:</p>
+                    <ul style="margin: 0.5rem 0 0 1rem; color: #856404;">
+                        <li>Delete the user account</li>
+                        <li>Remove all user data and settings</li>
+                        <li>Revoke all access permissions</li>
+                        <li><strong>This action cannot be undone!</strong></li>
+                    </ul>
+                </div>
+
+                <div style="margin-bottom: 1.5rem;">
+                    <label for="deleteUserConfirmationInput" style="display: block; margin-bottom: 0.5rem; font-weight: 600;">
+                        Type "DELETE" to confirm:
+                    </label>
+                    <input type="text" id="deleteUserConfirmationInput" 
+                           style="width: 100%; padding: 0.75rem; border: 2px solid #dc3545; border-radius: 6px; font-size: 1rem;"
+                           placeholder="Type DELETE in capital letters"
+                           autocomplete="off"
+                           spellcheck="false">
+                </div>
+
+                <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                    <button onclick="closeDeleteUserModal()" 
+                            style="padding: 0.75rem 1.5rem; border: 1px solid #6c757d; background: white; color: #6c757d; border-radius: 6px; cursor: pointer;">
+                        Cancel
+                    </button>
+                    <button id="confirmDeleteUserBtn" onclick="confirmDeleteUser()" 
+                            style="padding: 0.75rem 1.5rem; border: none; background: #dc3545; color: white; border-radius: 6px; cursor: pointer;" 
+                            disabled>
+                        <i class="fas fa-trash"></i>
+                        Delete User
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-database-compat.js"></script>
+
+    <script>
+        // Error notification function (defined early for use in initialization)
+        function showErrorNotification(message) {
+            // Remove any existing error notifications
+            const existingNotification = document.querySelector('.error-notification');
+            if (existingNotification) {
+                existingNotification.remove();
+            }
+            
+            // Create error notification
+            const notification = document.createElement('div');
+            notification.className = 'error-notification';
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: #dc3545;
+                color: white;
+                padding: 1rem 1.5rem;
+                border-radius: 8px;
+                box-shadow: 0 4px 20px rgba(220, 53, 69, 0.3);
+                z-index: 10000;
+                max-width: 400px;
+                animation: slideIn 0.3s ease-out;
+            `;
+            
+            notification.innerHTML = `
+                <div style="display: flex; align-items: flex-start; gap: 0.75rem;">
+                    <i class="fas fa-exclamation-triangle" style="color: white; margin-top: 2px;"></i>
+                    <div>
+                        <strong>Error</strong><br>
+                        ${message}
+                    </div>
+                    <button onclick="this.parentElement.parentElement.remove()" 
+                            style="background: none; border: none; color: white; font-size: 1.2rem; cursor: pointer; margin-left: auto; padding: 0;">
+                        &times;
+                    </button>
+                </div>
+            `;
+            
+            // Add animation styles
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideIn {
+                    from { transform: translateX(100%); opacity: 0; }
+                    to { transform: translateX(0); opacity: 1; }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            document.body.appendChild(notification);
+            
+            // Auto-remove after 10 seconds
+            setTimeout(() => {
+                if (notification && notification.parentElement) {
+                    notification.style.animation = 'slideIn 0.3s ease-out reverse';
+                    setTimeout(() => notification.remove(), 300);
+                }
+            }, 10000);
+        }
+
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDGpAHia_wEmrhnmYjrPf1n1TrAzwEMiAI",
+            authDomain: "hse-dashboard-29841.firebaseapp.com",
+            databaseURL: "https://users-8be65-default-rtdb.firebaseio.com",
+            projectId: "hse-dashboard-29841",
+            storageBucket: "hse-dashboard-29841.appspot.com",
+            messagingSenderId: "581632635023",
+            appId: "1:581632635023:web:22f388fe80aaebe80587fc"
+        };
+
+        // Firebase and global variables
+        let database;
+        let companies = [];
+        let filteredCompanies = [];
+        let selectedCompany = null;
+        let users = [];
+
+        // Initialize Firebase
+        if (typeof firebase === 'undefined') {
+            console.error('Firebase SDK not loaded');
+            document.addEventListener('DOMContentLoaded', function() {
+                showErrorNotification('Firebase SDK failed to load. Please check your internet connection and refresh the page.');
+            });
+        } else {
+            try {
+                console.log('Initializing Firebase with config:', firebaseConfig);
+                firebase.initializeApp(firebaseConfig);
+                database = firebase.database();
+                console.log('Firebase initialized successfully');
+                console.log('Database instance created:', !!database);
+                console.log('Database URL:', firebaseConfig.databaseURL);
+                
+                // Test database reference creation
+                try {
+                    const testRef = database.ref('/test');
+                    console.log('Database reference created successfully');
+                } catch (refError) {
+                    console.error('Error creating database reference:', refError);
+                }
+                
+            } catch (error) {
+                console.error('Firebase initialization error:', error);
+                console.error('Error details:', {
+                    message: error.message,
+                    code: error.code,
+                    name: error.name
+                });
+                document.addEventListener('DOMContentLoaded', function() {
+                    showErrorNotification('Firebase initialization failed. Please refresh the page and try again.');
+                });
+            }
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add a small delay to ensure Firebase is fully loaded
+            setTimeout(() => {
+                checkSuperAdminAuth();
+                loadAuthenticatedUserAvatar();
+                loadDashboardData();
+                setupEventListeners();
+            }, 500);
+        });
+
+        function checkSuperAdminAuth() {
+            const superAdminSession = localStorage.getItem('superAdminSession');
+            const isSuperAdmin = sessionStorage.getItem('isSuperAdmin');
+
+            if (!superAdminSession || !isSuperAdmin) {
+                window.location.href = 'adminlogin.html';
+                return;
+            }
+
+            try {
+                const sessionData = JSON.parse(superAdminSession);
+                const loginTime = new Date(sessionData.timestamp);
+                const currentTime = new Date();
+                const hoursSinceLogin = (currentTime - loginTime) / (1000 * 60 * 60);
+
+                // Session expires after 24 hours
+                if (hoursSinceLogin >= 24) {
+                    logout();
+                    return;
+                }
+            } catch (error) {
+                console.error('Error validating session:', error);
+                logout();
+            }
+        }
+
+        function setupEventListeners() {
+            // Search functionality
+            document.getElementById('searchInput').addEventListener('input', filterCompanies);
+
+            // Delete confirmation input validation
+            document.getElementById('deleteConfirmationInput').addEventListener('input', function(event) {
+                const confirmBtn = document.getElementById('confirmDeleteBtn');
+                const inputValue = event.target.value;
+                
+                if (inputValue === 'DELETE') {
+                    confirmBtn.disabled = false;
+                    confirmBtn.style.background = '#dc3545';
+                } else {
+                    confirmBtn.disabled = true;
+                    confirmBtn.style.background = '#6c757d';
+                }
+            });
+
+            // Delete user confirmation input validation
+            document.getElementById('deleteUserConfirmationInput').addEventListener('input', function(event) {
+                const confirmBtn = document.getElementById('confirmDeleteUserBtn');
+                const inputValue = event.target.value;
+                
+                if (inputValue === 'DELETE') {
+                    confirmBtn.disabled = false;
+                    confirmBtn.style.background = '#dc3545';
+                } else {
+                    confirmBtn.disabled = true;
+                    confirmBtn.style.background = '#6c757d';
+                }
+            });
+
+            // Modal close on outside click
+            window.onclick = function(event) {
+                const modal = document.getElementById('companyModal');
+                const deleteModal = document.getElementById('deleteCompanyModal');
+                const deleteUserModal = document.getElementById('deleteUserModal');
+                if (event.target === modal) {
+                    closeModal();
+                } else if (event.target === deleteModal) {
+                    closeDeleteModal();
+                } else if (event.target === deleteUserModal) {
+                    closeDeleteUserModal();
+                }
+            };
+
+            // Escape key to close modal
+            document.addEventListener('keydown', function(event) {
+                if (event.key === 'Escape') {
+                    closeModal();
+                    closeDeleteModal();
+                    closeDeleteUserModal();
+                }
+            });
+        }
+
+        async function loadDashboardData() {
+            try {
+                showLoading(true);
+                console.log('Starting to load companies data...');
+                
+                // Check if Firebase is initialized properly
+                if (!firebase || !firebase.database || !database) {
+                    console.error('Firebase not properly initialized');
+                    throw new Error('Firebase is not properly initialized');
+                }
+                
+                console.log('Firebase is initialized, attempting to load companies...');
+                
+                // Load companies data directly without connection test (which might be causing issues)
+                console.log('Loading companies from /companies path...');
+                const companiesSnapshot = await database.ref('/companies').once('value');
+                const companiesData = companiesSnapshot.val();
+                
+                console.log('Raw companies data loaded:', companiesData);
+                console.log('Companies data type:', typeof companiesData);
+                console.log('Companies data keys:', companiesData ? Object.keys(companiesData) : 'null');
+                
+                if (!companiesData || typeof companiesData !== 'object') {
+                    console.log('No companies data found or invalid data structure');
+                    companies = [];
+                } else {
+                    // Handle the nested structure where data is under /companies/{id}/company/
+                    const processedCompanies = Object.keys(companiesData).map(id => {
+                        const companyEntry = companiesData[id];
+                        
+                        console.log(`Processing company ${id}:`, companyEntry);
+                        
+                        // Check if data is nested under a 'company' object
+                        let companyData = null;
+                        let adminData = null;
+                        
+                        if (companyEntry && companyEntry.company) {
+                            companyData = companyEntry.company;
+                            console.log(`Found nested company data for ${id}:`, companyData);
+                        } else if (typeof companyEntry === 'object' && companyEntry !== null) {
+                            companyData = companyEntry;
+                            console.log(`Using direct company data for ${id}:`, companyData);
+                        }
+                        
+                        // Get admin email from nested admin object
+                        if (companyEntry && companyEntry.admin) {
+                            adminData = companyEntry.admin;
+                            console.log(`Admin data for company ${id}:`, adminData);
+                        }
+                        
+                        if (companyData) {
+                            const processedCompany = {
+                                id: id,
+                                name: companyData.companyName || companyData.name || 'Unnamed Company',
+                                email: adminData ? (adminData.adminEmail || adminData.email) : (companyData.email || companyData.contactEmail || companyData.businessEmail || 'Not provided'),
+                                phone: companyData.phone || companyData.contactPhone,
+                                industry: companyData.industry || companyData.sector || companyData.businessType,
+                                location: companyData.location || companyData.address,
+                                status: companyData.status || 'pending',
+                                userCount: companyData.userCount || companyData.users || companyData.totalUsers || 0,
+                                userQuota: 0, // Will be fetched separately
+                                subscription: companyEntry.selectedPlan || companyData.subscription || companyData.plan || 'Basic',
+                                monthlyRevenue: companyData.monthlyRevenue || companyData.revenue || companyData.totalRevenue || 0,
+                                createdAt: companyEntry.createdAt || companyData.createdAt || companyData.dateCreated || companyData.registrationDate,
+                                lastActivity: companyData.lastActivity,
+                                adminEmail: adminData ? (adminData.adminEmail || adminData.email) : null,
+                                selectedPlan: companyEntry.selectedPlan,
+                                ...companyData
+                            };
+                            
+                            console.log(`Successfully processed company ${id}:`, processedCompany);
+                            return processedCompany;
+                        } else {
+                            console.warn(`No valid company data found for ${id}`);
+                            return null;
+                        }
+                    }).filter(company => company !== null);
+                    
+                    // Deduplicate companies
+                    const uniqueCompanies = [];
+                    const seenIds = new Set();
+                    
+                    processedCompanies.forEach(company => {
+                        if (!seenIds.has(company.id)) {
+                            seenIds.add(company.id);
+                            uniqueCompanies.push(company);
+                        }
+                    });
+                    
+                    companies = uniqueCompanies;
+                }
+                
+                console.log('Processed companies:', companies);
+                console.log('Total companies loaded:', companies.length);
+
+                // Only load additional data if we have companies
+                if (companies.length > 0) {
+                    try {
+                        // Load additional data with individual error handling
+                        await loadAllCompaniesUserCounts();
+                        await loadAllCompaniesUserQuotas();
+                        await loadCompanySubscriptions();
+                    } catch (additionalDataError) {
+                        console.warn('Error loading additional company data:', additionalDataError);
+                        // Continue anyway with basic company data
+                    }
+                }
+
+                // Update dashboard stats
+                updateDashboardStats();
+                
+                // Display companies
+                filteredCompanies = [...companies];
+                displayCompanies();
+                
+                // Refresh quota displays
+                if (companies.length > 0) {
+                    refreshAllQuotaDisplays();
+                }
+                
+                showLoading(false);
+                
+                if (companies.length === 0) {
+                    console.log('No valid companies found, showing empty state');
+                    showEmptyState();
+                }
+                
+                console.log('Dashboard data loading completed successfully');
+                
+            } catch (error) {
+                console.error('Error loading dashboard data:', error);
+                console.error('Error details:', {
+                    message: error.message,
+                    code: error.code,
+                    name: error.name,
+                    stack: error.stack
+                });
+                console.error('Firebase status:', {
+                    firebaseAvailable: typeof firebase !== 'undefined',
+                    databaseAvailable: typeof database !== 'undefined',
+                    databaseUrl: firebaseConfig.databaseURL
+                });
+                
+                showLoading(false);
+                showEmptyState();
+                
+                // Only show error notification for critical errors
+                if (error.message.includes('Firebase') || error.code === 'PERMISSION_DENIED') {
+                    let errorMessage = 'Failed to load company data. ';
+                    
+                    if (error.message.includes('Firebase') || error.code === 'NETWORK_ERROR') {
+                        errorMessage += 'Firebase connection failed. Please refresh the page.';
+                    } else if (error.code === 'PERMISSION_DENIED') {
+                        errorMessage += 'You do not have permission to access this data.';
+                    } else {
+                        errorMessage += 'Please try refreshing the page.';
+                    }
+                    
+                    showErrorNotification(errorMessage);
+                } else {
+                    // For non-critical errors, just log them
+                    console.warn('Non-critical error loading dashboard data:', error.message);
+                }
+            }
+        }
+
+        function updateDashboardStats() {
+            console.log('Updating dashboard stats with companies:', companies);
+            
+            // Calculate stats with better error handling
+            const totalCompanies = companies.length;
+            const activeCompanies = companies.filter(c => c && (c.status === 'active' || c.status === 'Active')).length;
+            
+            // Calculate total users - check multiple possible field names
+            const totalUsers = companies.reduce((sum, company) => {
+                if (!company) return sum;
+                const userCount = company.userCount || company.users || company.totalUsers || 0;
+                return sum + (typeof userCount === 'number' ? userCount : 0);
+            }, 0);
+            
+            // Calculate total revenue - check multiple possible field names
+            const totalRevenue = companies.reduce((sum, company) => {
+                if (!company) return sum;
+                const revenue = company.monthlyRevenue || company.revenue || company.totalRevenue || 0;
+                return sum + (typeof revenue === 'number' ? revenue : 0);
+            }, 0);
+
+            console.log('Stats calculated:', {
+                totalCompanies,
+                activeCompanies,
+                totalUsers,
+                totalRevenue
+            });
+
+            // Update DOM with error handling
+            try {
+                document.getElementById('totalCompanies').textContent = totalCompanies;
+                document.getElementById('activeCompanies').textContent = activeCompanies;
+                document.getElementById('totalUsers').textContent = totalUsers.toLocaleString();
+                document.getElementById('totalRevenue').textContent = `$${totalRevenue.toLocaleString()}`;
+            } catch (error) {
+                console.error('Error updating dashboard stats DOM:', error);
+            }
+        }
+
+        function filterCompanies() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+
+            filteredCompanies = companies.filter(company => {
+                const matchesSearch = !searchTerm || 
+                    (company.name && company.name.toLowerCase().includes(searchTerm)) ||
+                    (company.email && company.email.toLowerCase().includes(searchTerm)) ||
+                    (company.adminEmail && company.adminEmail.toLowerCase().includes(searchTerm)) ||
+                    (company.industry && company.industry.toLowerCase().includes(searchTerm));
+
+                return matchesSearch;
+            });
+
+            displayCompanies();
+        }
+
+        function displayCompanies() {
+            const tableContainer = document.getElementById('companiesTableContainer');
+            const tableBody = document.getElementById('companiesTableBody');
+            
+            console.log('displayCompanies called with:', {
+                totalCompanies: companies.length,
+                filteredCompanies: filteredCompanies.length,
+                filteredCompanyIds: filteredCompanies.map(c => c.id)
+            });
+            
+            if (filteredCompanies.length === 0) {
+                showEmptyState();
+                return;
+            }
+
+            tableContainer.style.display = 'block';
+            document.getElementById('emptyState').style.display = 'none';
+
+            // Clear existing content before adding new rows
+            tableBody.innerHTML = '';
+            
+            // Add each company row
+            filteredCompanies.forEach(company => {
+                if (company && company.id) {
+                    const rowHTML = createCompanyTableRow(company);
+                    tableBody.innerHTML += rowHTML;
+                }
+            });
+            
+            console.log(`Displayed ${filteredCompanies.length} companies in table`);
+        }
+
+        function createCompanyTableRow(company) {
+            if (!company || !company.id) {
+                console.warn('Invalid company data provided to createCompanyTableRow:', company);
+                return '';
+            }
+            
+            // Check if a row with this company ID already exists in the table to prevent duplicates
+            const existingRow = document.querySelector(`tr[data-company-id="${company.id}"]`);
+            if (existingRow) {
+                console.warn(`Row for company ${company.id} already exists, skipping duplicate`);
+                return '';
+            }
+            
+            const status = (company.status || 'pending').toLowerCase();
+            const userCount = company.userCount || 0;
+            const userQuota = company.userQuota || 0;
+            const joinedDate = company.createdAt ? new Date(company.createdAt).toLocaleDateString() : 'Unknown';
+            const subscription = company.subscription || company.selectedPlan || 'Basic';
+            
+            const companyName = company.name || 'Unnamed Company';
+            const adminEmail = company.adminEmail || company.email || 'Not provided';
+            const companyIndustry = company.industry || 'Not specified';
+            
+            // Create quota display with usage indicator
+            const quotaDisplay = userQuota > 0 ? `${userCount}/${userQuota}` : (userQuota === 0 ? 'No limit' : 'Not set');
+            const quotaClass = userQuota > 0 && userCount >= userQuota ? 'quota-exceeded' : 'quota-normal';
+            
+            // Format subscription display with proper capitalization and CSS class
+            const formattedSubscription = subscription ? subscription.charAt(0).toUpperCase() + subscription.slice(1).toLowerCase() : 'Basic';
+            const subscriptionClass = subscription ? subscription.toLowerCase().replace(/[^a-z]/g, '') : 'basic';
+            
+            console.log(`Creating table row for company ${company.id}:`, {
+                companyName,
+                adminEmail: company.adminEmail,
+                email: company.email,
+                finalAdminEmail: adminEmail,
+                userQuota,
+                quotaDisplay,
+                subscription: subscription,
+                formattedSubscription: formattedSubscription,
+                subscriptionClass: subscriptionClass
+            });
+
+            return `
+                <tr data-company-id="${company.id}" onclick="viewCompanyUsers('${company.id}')">
+                    <td>
+                        <div class="company-name-cell">${companyName}</div>
+                    </td>
+                    <td class="email-cell" title="${adminEmail}">${adminEmail}</td>
+                    <td class="industry-cell" title="${companyIndustry}">${companyIndustry}</td>
+                    <td>
+                        <span class="status-badge ${status}">${status}</span>
+                    </td>
+                    <td class="users-cell">${userCount}</td>
+                    <td class="quota-cell">
+                        <span class="quota-display ${quotaClass}">${quotaDisplay}</span>
+                    </td>
+                    <td><span class="subscription-badge ${subscriptionClass}">${formattedSubscription}</span></td>
+                    <td class="date-cell">${joinedDate}</td>
+                    <td onclick="event.stopPropagation()">
+                        <div class="table-actions">
+                            <button class="table-action-btn table-btn-primary" onclick="viewCompanyDetails('${company.id}')">
+                                <i class="fas fa-eye"></i>
+                                View
+                            </button>
+                            <button class="table-action-btn table-btn-success" onclick="accessCompanyPortal('${company.id}')">
+                                <i class="fas fa-external-link-alt"></i>
+                                Access
+                            </button>
+                            <button class="table-action-btn table-btn-danger" onclick="deleteCompany('${company.id}', '${company.name}')">
+                                <i class="fas fa-trash"></i>
+                                Delete
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }
+
+        function createCompanyCard(company) {
+            if (!company) return '';
+            
+            const status = (company.status || 'pending').toLowerCase();
+            const statusClass = `status-${status}`;
+            const userCount = company.userCount || 0;
+            const userQuota = company.userQuota || 0;
+            const joinedDate = company.createdAt ? new Date(company.createdAt).toLocaleDateString() : 'Unknown';
+            const subscription = company.subscription || company.selectedPlan || 'Basic';
+            
+            // Use the processed company name (already extracted from nested structure)
+            const companyName = company.name || 'Unnamed Company';
+            const companyEmail = company.email || 'Not provided';
+            const companyIndustry = company.industry || 'Not specified';
+
+            // Create quota display
+            const quotaDisplay = userQuota > 0 ? `${userCount}/${userQuota}` : (userQuota === 0 ? 'No limit' : 'Not set');
+            
+            // Format subscription display with proper capitalization
+            const formattedSubscription = subscription ? subscription.charAt(0).toUpperCase() + subscription.slice(1).toLowerCase() : 'Basic';
+
+            return `
+                <div class="company-card">
+                    <div class="company-header">
+                        <div class="company-info">
+                            <div class="company-id">ID: ${company.id || 'N/A'}</div>
+                            <h3>${companyName}</h3>
+                        </div>
+                        <span class="company-status ${statusClass}">${status}</span>
+                    </div>
+                    
+                    <div class="company-details">
+                        <div class="detail-row">
+                            <span class="detail-label">Email:</span>
+                            <span class="detail-value">${companyEmail}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Industry:</span>
+                            <span class="detail-value">${companyIndustry}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Users:</span>
+                            <span class="detail-value">${userCount}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">User Quota:</span>
+                            <span class="detail-value">${quotaDisplay}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Subscription:</span>
+                            <span class="detail-value">${formattedSubscription}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Joined:</span>
+                            <span class="detail-value">${joinedDate}</span>
+                        </div>
+                    </div>
+
+                    <div class="company-actions">
+                        <button class="action-btn btn-primary" onclick="viewCompanyDetails('${company.id}')">
+                            <i class="fas fa-eye"></i>
+                            View Details
+                        </button>
+                        <button class="action-btn btn-success" onclick="accessCompanyPortal('${company.id}')">
+                            <i class="fas fa-external-link-alt"></i>
+                            Access Portal
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function showLoading(show) {
+            document.getElementById('loadingState').style.display = show ? 'block' : 'none';
+            document.getElementById('companiesTableContainer').style.display = show ? 'none' : 'block';
+            document.getElementById('emptyState').style.display = 'none';
+        }
+
+        function showEmptyState() {
+            document.getElementById('loadingState').style.display = 'none';
+            document.getElementById('companiesTableContainer').style.display = 'none';
+            document.getElementById('emptyState').style.display = 'block';
+        }
+
+        async function viewCompanyDetails(companyId) {
+            try {
+                const company = companies.find(c => c.id === companyId);
+                if (!company) {
+                    alert('Company not found');
+                    return;
+                }
+
+                // Load additional company data from Firebase (check nested structure)
+                const companySnapshot = await database.ref(`/companies/${companyId}`).once('value');
+                const rawCompanyData = companySnapshot.val();
+                
+                // Handle nested structure
+                let fullCompanyData = company;
+                if (rawCompanyData && rawCompanyData.company) {
+                    fullCompanyData = {
+                        ...company,
+                        ...rawCompanyData.company,
+                        id: companyId
+                    };
+                    // Also get admin data if available
+                    if (rawCompanyData.admin) {
+                        fullCompanyData.adminEmail = rawCompanyData.admin.email;
+                        fullCompanyData.adminData = rawCompanyData.admin;
+                    }
+                } else if (rawCompanyData) {
+                    fullCompanyData = {
+                        ...company,
+                        ...rawCompanyData,
+                        id: companyId
+                    };
+                }
+
+                // Load users count - try different possible paths
+                let userCount = 0;
+                try {
+                    const usersSnapshot = await database.ref(`/users/${companyId}`).once('value');
+                    const usersData = usersSnapshot.val() || {};
+                    userCount = Object.keys(usersData).length;
+                    
+                    // If no users found in /users/{companyId}, try other paths
+                    if (userCount === 0) {
+                        const companyUsersSnapshot = await database.ref(`/companies/${companyId}/users`).once('value');
+                        const companyUsersData = companyUsersSnapshot.val() || {};
+                        userCount = Object.keys(companyUsersData).length;
+                    }
+                } catch (error) {
+                    console.log('Could not load user count:', error);
+                    userCount = fullCompanyData.userCount || 0;
+                }
+
+                showCompanyModal(fullCompanyData, userCount);
+            } catch (error) {
+                console.error('Error loading company details:', error);
+                alert('Error loading company details');
+            }
+        }
+
+        function showCompanyModal(company, userCount) {
+            const modalBody = document.getElementById('modalBody');
+            const status = company.status || 'pending';
+            const joinedDate = company.createdAt ? new Date(company.createdAt).toLocaleDateString() : 'Unknown';
+            const userQuota = company.userQuota || 0;
+            const quotaDisplay = userQuota > 0 ? `${userCount}/${userQuota}` : (userQuota === 0 ? 'No limit' : 'Not set');
+            const subscription = company.subscription || company.selectedPlan || 'Basic';
+            const formattedSubscription = subscription ? subscription.charAt(0).toUpperCase() + subscription.slice(1).toLowerCase() : 'Basic';
+
+            modalBody.innerHTML = `
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                    <div>
+                        <h4 style="color: #2c3e50; margin-bottom: 1rem;">Company Information</h4>
+                        <div style="space-y: 0.5rem;">
+                            <p><strong>Name:</strong> ${company.name || 'Not provided'}</p>
+                            <p><strong>Admin Email:</strong> ${company.adminEmail || company.email || 'Not provided'}</p>
+                            <p><strong>Phone:</strong> ${company.phone || 'Not provided'}</p>
+                            <p><strong>Industry:</strong> ${company.industry || 'Not specified'}</p>
+                            <p><strong>Location:</strong> ${company.location || 'Not specified'}</p>
+                            <p><strong>Status:</strong> <span class="company-status status-${status}">${status}</span></p>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 style="color: #2c3e50; margin-bottom: 1rem;">Statistics</h4>
+                        <div style="space-y: 0.5rem;">
+                            <p><strong>Total Users:</strong> ${userCount}</p>
+                            <p><strong>User Quota:</strong> ${quotaDisplay}</p>
+                            <p><strong>Subscription:</strong> ${formattedSubscription}</p>
+                            <p><strong>Joined Date:</strong> ${joinedDate}</p>
+                            <p><strong>Last Activity:</strong> ${company.lastActivity || 'Unknown'}</p>
+                            <p><strong>Monthly Revenue:</strong> $${(company.monthlyRevenue || 0).toLocaleString()}</p>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #e9ecef;">
+                    <h4 style="color: #2c3e50; margin-bottom: 1rem;">Quick Actions</h4>
+                    <div style="display: flex; gap: 1rem;">
+                        <button class="action-btn btn-success" onclick="accessCompanyPortal('${company.id || company.key}')">
+                            <i class="fas fa-external-link-alt"></i>
+                            Access Company Portal
+                        </button>
+                        <button class="action-btn btn-primary" onclick="window.open('mailto:${company.adminEmail || company.email}', '_blank')">
+                            <i class="fas fa-envelope"></i>
+                            Send Email
+                        </button>
+                        <button class="action-btn btn-warning" onclick="generateCompanyReport('${company.id || company.key}')">
+                            <i class="fas fa-file-alt"></i>
+                            Generate Report
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('companyModal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('companyModal').style.display = 'none';
+        }
+
+        function accessCompanyPortal(companyId) {
+            // Store super admin context
+            sessionStorage.setItem('superAdminAccess', 'true');
+            sessionStorage.setItem('accessedCompanyId', companyId);
+            
+            // Open company portal in new tab
+            window.open(`dashboard.html?company=${companyId}&superadmin=true`, '_blank');
+            
+            closeModal();
+        }
+
+        function generateCompanyReport(companyId) {
+            // Placeholder for report generation
+            alert(`Generating comprehensive report for company ${companyId}...`);
+            closeModal();
+        }
+
+        async function deleteCompany(companyId, companyName) {
+            // Store the company details for deletion
+            window.pendingDeletion = { companyId, companyName };
+            
+            // Populate the modal with company name
+            document.getElementById('deleteCompanyName').textContent = companyName;
+            
+            // Reset the confirmation input
+            document.getElementById('deleteConfirmationInput').value = '';
+            document.getElementById('confirmDeleteBtn').disabled = true;
+            
+            // Show the delete confirmation modal
+            document.getElementById('deleteCompanyModal').style.display = 'block';
+        }
+
+        function closeDeleteModal() {
+            document.getElementById('deleteCompanyModal').style.display = 'none';
+            window.pendingDeletion = null;
+        }
+
+        async function confirmDeleteCompany() {
+            const { companyId, companyName } = window.pendingDeletion;
+            
+            try {
+                // Show loading state
+                const confirmBtn = document.getElementById('confirmDeleteBtn');
+                const originalText = confirmBtn.innerHTML;
+                confirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Deleting...';
+                confirmBtn.disabled = true;
+
+                console.log(`Starting deletion process for company: ${companyId}`);
+
+                // Delete company data from Firebase
+                await database.ref(`companies/${companyId}`).remove();
+                
+                // Delete all users associated with this company
+                const usersSnapshot = await database.ref('users').once('value');
+                const allUsers = usersSnapshot.val() || {};
+                
+                const deletePromises = [];
+                Object.keys(allUsers).forEach(userId => {
+                    const user = allUsers[userId];
+                    if (user.companyId === companyId) {
+                        deletePromises.push(database.ref(`users/${userId}`).remove());
+                    }
+                });
+
+                if (deletePromises.length > 0) {
+                    await Promise.all(deletePromises);
+                    console.log(`Deleted ${deletePromises.length} users associated with company`);
+                }
+
+                // Remove company from companies array
+                companies = companies.filter(company => company.id !== companyId);
+                filteredCompanies = filteredCompanies.filter(company => company.id !== companyId);
+
+                // Close the modal
+                closeDeleteModal();
+
+                // Refresh the display
+                displayCompanies();
+                updateDashboardStats();
+
+                // Show success message
+                alert(`Company "${companyName}" has been successfully deleted along with all associated data.`);
+
+                console.log(`Successfully deleted company: ${companyId}`);
+
+            } catch (error) {
+                console.error('Error deleting company:', error);
+                alert(`Error deleting company: ${error.message}`);
+
+                // Restore button state
+                const confirmBtn = document.getElementById('confirmDeleteBtn');
+                confirmBtn.innerHTML = '<i class="fas fa-trash"></i> Delete Company';
+                confirmBtn.disabled = false;
+            }
+        }
+
+        async function deleteUser(userId, userName, companyId) {
+            // Store the user details for deletion
+            window.pendingUserDeletion = { userId, userName, companyId };
+            
+            // Populate the modal with user details
+            document.getElementById('deleteUserName').textContent = userName;
+            document.getElementById('deleteUserEmail').textContent = userId.includes('@') ? userId : 'User ID: ' + userId;
+            
+            // Reset the confirmation input
+            document.getElementById('deleteUserConfirmationInput').value = '';
+            document.getElementById('confirmDeleteUserBtn').disabled = true;
+            
+            // Show the delete confirmation modal
+            document.getElementById('deleteUserModal').style.display = 'block';
+        }
+
+        function closeDeleteUserModal() {
+            document.getElementById('deleteUserModal').style.display = 'none';
+            window.pendingUserDeletion = null;
+        }
+
+        async function confirmDeleteUser() {
+            const { userId, userName, companyId } = window.pendingUserDeletion;
+            
+            try {
+                // Show loading state
+                const confirmBtn = document.getElementById('confirmDeleteUserBtn');
+                const originalText = confirmBtn.innerHTML;
+                confirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Deleting...';
+                confirmBtn.disabled = true;
+
+                console.log(`Starting deletion process for user: ${userId}`);
+
+                // Delete user from Firebase users collection
+                await database.ref(`users/${userId}`).remove();
+                
+                // Delete user from company's users collection (if they exist there)
+                if (companyId) {
+                    await database.ref(`companies/${companyId}/users/${userId}`).remove();
+                }
+
+                // Remove user from local users array
+                users = users.filter(user => (user.id || user.email) !== userId);
+
+                // Close the modal
+                closeDeleteUserModal();
+
+                // Refresh the users display
+                displayUsers();
+                
+                // Update the company user count in the header
+                if (selectedCompany) {
+                    document.getElementById('selectedCompanyName').textContent = `${selectedCompany.name} (${users.length} users)`;
+                }
+
+                // Update company user count in companies array and table if we're viewing a specific company
+                if (companyId && selectedCompany && selectedCompany.id === companyId) {
+                    updateCompanyUserCount(companyId, users.length);
+                    updateCompanyTableRow(companyId, users.length);
+                }
+
+                // Show success message
+                alert(`User "${userName}" has been successfully deleted.`);
+
+                console.log(`Successfully deleted user: ${userId}`);
+
+            } catch (error) {
+                console.error('Error deleting user:', error);
+                alert(`Error deleting user: ${error.message}`);
+
+                // Restore button state
+                const confirmBtn = document.getElementById('confirmDeleteUserBtn');
+                confirmBtn.innerHTML = '<i class="fas fa-trash"></i> Delete User';
+                confirmBtn.disabled = false;
+            }
+        }
+
+        function logout() {
+            // Clear all sessions
+            localStorage.removeItem('superAdminSession');
+            sessionStorage.removeItem('isSuperAdmin');
+            sessionStorage.removeItem('superAdminAccess');
+            sessionStorage.removeItem('accessedCompanyId');
+            
+            // Redirect to login
+            window.location.href = 'adminlogin.html';
+        }
+
+        // Debug function to inspect data
+        function debugData() {
+            console.log('=== DEBUG DATA ===');
+            console.log('Raw companies array:', companies);
+            console.log('Filtered companies:', filteredCompanies);
+            console.log('Companies count:', companies.length);
+            
+            // Show detailed info in alert
+            const debugInfo = `
+Debug Information:
+- Total companies loaded: ${companies.length}
+- Filtered companies: ${filteredCompanies.length}
+- Database URL: ${firebaseConfig.databaseURL}
+- Companies data: ${JSON.stringify(companies.slice(0, 2), null, 2)}
+            `;
+            
+            alert(debugInfo);
+            console.log('=== END DEBUG ===');
+        }
+
+        // Security: Prevent unauthorized access
+        window.addEventListener('beforeunload', function() {
+            // Keep session for legitimate navigation
+            if (!sessionStorage.getItem('isSuperAdmin')) {
+                localStorage.removeItem('superAdminSession');
+            }
+        });
+
+        // Tab Management Functions
+        function switchToTab(tabName) {
+            // Update tab navigation
+            document.querySelectorAll('.tab-nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            document.getElementById(`${tabName}TabBtn`).classList.add('active');
+            document.getElementById(`${tabName}TabContent`).classList.add('active');
+            
+            // If switching to users tab and no company is selected, show the selection prompt
+            if (tabName === 'users' && !selectedCompany) {
+                showNoCompanySelected();
+            }
+        }
+
+        function viewCompanyUsers(companyId) {
+            selectedCompany = companies.find(c => c.id === companyId);
+            if (!selectedCompany) {
+                alert('Company not found');
+                return;
+            }
+            
+            // Switch to users tab
+            switchToTab('users');
+            
+            // Update company info header
+            document.getElementById('selectedCompanyName').textContent = `${selectedCompany.name} (${users.length} users)`;
+            document.getElementById('selectedCompanyEmail').textContent = selectedCompany.adminEmail || selectedCompany.email;
+            document.getElementById('companyInfoHeader').style.display = 'flex';
+            document.getElementById('noCompanySelectedState').style.display = 'none';
+            
+            // Load users for this company
+            loadCompanyUsers(companyId);
+        }
+
+        // Load and display users for a specific company with intelligent admin merging
+        // Prevents duplicate admin entries by merging admin data with existing user records
+        async function loadCompanyUsers(companyId) {
+            try {
+                showUsersLoading(true);
+                console.log(`Loading users for company: ${companyId}`);
+                
+                // Try multiple possible paths for users data
+                let usersData = {};
+                
+                // First try: /users/{companyId}
+                const usersSnapshot1 = await database.ref(`/users/${companyId}`).once('value');
+                const userData1 = usersSnapshot1.val();
+                
+                if (userData1) {
+                    usersData = userData1;
+                } else {
+                    // Second try: /companies/{companyId}/users
+                    const usersSnapshot2 = await database.ref(`/companies/${companyId}/users`).once('value');
+                    const userData2 = usersSnapshot2.val();
+                    
+                    if (userData2) {
+                        usersData = userData2;
+                    }
+                }
+                
+                console.log('Raw users data:', usersData);
+                
+                // Load admin data separately and include it in the users list
+                let adminData = null;
+                try {
+                    const adminSnapshot = await database.ref(`/companies/${companyId}/admin`).once('value');
+                    adminData = adminSnapshot.val();
+                    console.log('Admin data loaded:', adminData);
+                } catch (error) {
+                    console.log('Could not load admin data:', error);
+                }
+                
+                users = [];
+                const seenEmails = new Set(); // Track users by email to prevent duplicates
+                const usersByEmail = new Map(); // Map to store users by email for merging
+                
+                // Process regular users data
+                if (usersData && Object.keys(usersData).length > 0) {
+                    const regularUsers = Object.keys(usersData).map(userId => {
+                        const userData = usersData[userId];
+                        
+                        return {
+                            id: userId,
+                            name: userData.fullName || userData.name || userData.firstName + ' ' + userData.lastName || 'Unknown User',
+                            email: userData.email || 'Not provided',
+                            role: userData.role || userData.position || 'User',
+                            department: userData.department || userData.division || 'Not specified',
+                            lastLogin: userData.lastLogin || userData.lastActive || 'Never',
+                            status: userData.status || (userData.active ? 'Active' : 'Inactive'),
+                            phone: userData.phone,
+                            joinedDate: userData.createdAt || userData.joinedDate,
+                            isAdmin: false,
+                            ...userData
+                        };
+                    });
+                    
+                    // Store users by email in the map for potential merging
+                    regularUsers.forEach(user => {
+                        if (user.email && user.email !== 'Not provided') {
+                            usersByEmail.set(user.email, user);
+                        }
+                    });
+                    
+                    users = users.concat(regularUsers);
+                }
+                
+                // Process admin data and merge with existing user if duplicate
+                if (adminData && adminData.adminEmail) {
+                    const adminEmail = adminData.adminEmail || adminData.email;
+                    
+                    // Check if a user with this email already exists
+                    const existingUser = usersByEmail.get(adminEmail);
+                    
+                    if (existingUser) {
+                        // Merge admin data with existing user, but keep the user's role from roles.html
+                        console.log(`Merging admin data with existing user: ${adminEmail}`);
+                        
+                        // Update the existing user to mark them as admin but keep their original role
+                        existingUser.isAdmin = true;
+                        existingUser.name = existingUser.name || adminData.adminName || adminData.name || adminData.fullName || 'Company Admin';
+                        existingUser.phone = existingUser.phone || adminData.phone || adminData.adminPhone || 'Not provided';
+                        existingUser.department = existingUser.department || 'Administration';
+                        
+                        // Keep the original role from the users data (likely "super user")
+                        console.log(`Keeping user role "${existingUser.role}" for admin user ${adminEmail}`);
+                        
+                        seenEmails.add(adminEmail);
+                    } else {
+                        // Admin doesn't exist in regular users, add as new admin user
+                        const adminUser = {
+                            id: 'admin_' + companyId,
+                            name: adminData.adminName || adminData.name || adminData.fullName || 'Company Admin',
+                            email: adminEmail,
+                            role: 'Company Admin',
+                            department: 'Administration',
+                            lastLogin: adminData.lastLogin || adminData.lastActive || 'Unknown',
+                            status: 'Active',
+                            phone: adminData.phone || adminData.adminPhone || 'Not provided',
+                            joinedDate: adminData.createdAt || adminData.joinedDate || 'Unknown',
+                            isAdmin: true,
+                            ...adminData
+                        };
+                        
+                        // Add admin at the beginning of the users list
+                        users.unshift(adminUser);
+                        seenEmails.add(adminEmail);
+                        console.log('Added new admin user to list:', adminUser);
+                    }
+                }
+                
+                // Final deduplication pass - remove any remaining duplicates by email
+                const finalUsers = [];
+                const finalSeenEmails = new Set();
+                
+                users.forEach(user => {
+                    if (user.email && user.email !== 'Not provided') {
+                        if (!finalSeenEmails.has(user.email)) {
+                            finalSeenEmails.add(user.email);
+                            finalUsers.push(user);
+                        } else {
+                            console.log('Final duplicate removal for email:', user.email);
+                        }
+                    } else {
+                        // Keep users without proper email
+                        finalUsers.push(user);
+                    }
+                });
+                
+                users = finalUsers;
+                
+                console.log('Processed users (including admin):', users);
+                console.log('Total users loaded:', users.length);
+                
+                // Update the company's user count in the companies array and table
+                updateCompanyUserCount(companyId, users.length);
+                
+                displayUsers();
+                showUsersLoading(false);
+                
+                if (users.length === 0) {
+                    showUsersEmptyState();
+                }
+            } catch (error) {
+                console.error('Error loading users data:', error);
+                showUsersLoading(false);
+                showUsersEmptyState();
+                alert('Failed to load users data. Please try again.');
+            }
+        }
+
+        // Display users with admin styling for company administrators
+        function displayUsers() {
+            const tableContainer = document.getElementById('usersTableContainer');
+            const tableBody = document.getElementById('usersTableBody');
+            
+            if (users.length === 0) {
+                showUsersEmptyState();
+                return;
+            }
+
+            tableContainer.style.display = 'block';
+            document.getElementById('usersEmptyState').style.display = 'none';
+
+            console.log(`Displaying ${users.length} users`);
+            tableBody.innerHTML = users.map(user => createUserTableRow(user)).join('');
+        }
+
+        function createUserTableRow(user) {
+            if (!user) {
+                console.warn('Attempted to create table row for null/undefined user');
+                return '';
+            }
+            
+            // Validate essential user data
+            if (!user.email && !user.id) {
+                console.warn('User missing both email and ID, skipping:', user);
+                return '';
+            }
+            
+            const userName = user.name || 'Unknown User';
+            const userEmail = user.email || 'Not provided';
+            const userRole = user.role || 'User';
+            const userDepartment = user.department || 'Not specified';
+            const lastLogin = user.lastLogin && user.lastLogin !== 'Never' && user.lastLogin !== 'Unknown' ? 
+                new Date(user.lastLogin).toLocaleDateString() : (user.lastLogin || 'Never');
+            const status = user.status || 'Active';
+            
+            // Special styling for admin users
+            const isAdminUser = user.isAdmin || userRole.toLowerCase().includes('admin');
+            const adminBadge = isAdminUser ? '<i class="fas fa-crown" style="color: #ffd700; margin-left: 0.5rem;" title="Company Administrator"></i>' : '';
+            const rowClass = isAdminUser ? 'style="background-color: #fff8e1;"' : '';
+
+            return `
+                <tr ${rowClass}>
+                    <td>
+                        <div class="user-name-cell">${userName}${adminBadge}</div>
+                    </td>
+                    <td class="email-cell" title="${userEmail}">${userEmail}</td>
+                    <td>
+                        <span class="role-badge ${userRole.toLowerCase().replace(' ', '-')}">${userRole}</span>
+                    </td>
+                    <td>${userDepartment}</td>
+                    <td class="last-login-cell">${lastLogin}</td>
+                    <td>
+                        <span class="status-badge ${status.toLowerCase()}">${status}</span>
+                    </td>
+                    <td>
+                        <div class="table-actions">
+                            <button class="table-action-btn table-btn-primary" onclick="viewUserDetails('${user.id || user.email}')">
+                                <i class="fas fa-eye"></i>
+                                View
+                            </button>
+                            <button class="table-action-btn table-btn-success" onclick="contactUser('${userEmail}')">
+                                <i class="fas fa-envelope"></i>
+                                Contact
+                            </button>
+                            <button class="table-action-btn table-btn-danger" onclick="deleteUser('${user.id || user.email}', '${userName}', '${user.companyId || selectedCompany?.id}')">
+                                <i class="fas fa-trash"></i>
+                                Delete
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }
+
+        function showUsersLoading(show) {
+            document.getElementById('usersLoadingState').style.display = show ? 'block' : 'none';
+            document.getElementById('usersTableContainer').style.display = show ? 'none' : 'block';
+            document.getElementById('usersEmptyState').style.display = 'none';
+        }
+
+        function showUsersEmptyState() {
+            document.getElementById('usersLoadingState').style.display = 'none';
+            document.getElementById('usersTableContainer').style.display = 'none';
+            document.getElementById('usersEmptyState').style.display = 'block';
+        }
+
+        function showNoCompanySelected() {
+            document.getElementById('usersLoadingState').style.display = 'none';
+            document.getElementById('usersTableContainer').style.display = 'none';
+            document.getElementById('usersEmptyState').style.display = 'none';
+            document.getElementById('companyInfoHeader').style.display = 'none';
+            document.getElementById('noCompanySelectedState').style.display = 'block';
+        }
+
+        function viewUserDetails(userId) {
+            const user = users.find(u => u.id === userId);
+            if (!user) {
+                alert('User not found');
+                return;
+            }
+            
+            // Create and show user details modal (similar to company modal)
+            const modalBody = document.getElementById('modalBody');
+            const joinedDate = user.joinedDate ? new Date(user.joinedDate).toLocaleDateString() : 'Unknown';
+            
+            modalBody.innerHTML = `
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                    <div>
+                        <h4 style="color: #2c3e50; margin-bottom: 1rem;">User Information</h4>
+                        <div style="space-y: 0.5rem;">
+                            <p><strong>Name:</strong> ${user.name || 'Not provided'}</p>
+                            <p><strong>Email:</strong> ${user.email || 'Not provided'}</p>
+                            <p><strong>Phone:</strong> ${user.phone || 'Not provided'}</p>
+                            <p><strong>Role:</strong> <span class="role-badge ${user.role.toLowerCase()}">${user.role}</span></p>
+                            <p><strong>Department:</strong> ${user.department || 'Not specified'}</p>
+                            <p><strong>Status:</strong> <span class="status-badge ${user.status.toLowerCase()}">${user.status}</span></p>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 style="color: #2c3e50; margin-bottom: 1rem;">Activity</h4>
+                        <div style="space-y: 0.5rem;">
+                            <p><strong>Company:</strong> ${selectedCompany.name}</p>
+                            <p><strong>Joined Date:</strong> ${joinedDate}</p>
+                            <p><strong>Last Login:</strong> ${user.lastLogin === 'Never' ? 'Never' : new Date(user.lastLogin).toLocaleDateString()}</p>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #e9ecef;">
+                    <h4 style="color: #2c3e50; margin-bottom: 1rem;">Quick Actions</h4>
+                    <div style="display: flex; gap: 1rem;">
+                        <button class="action-btn btn-primary" onclick="contactUser('${user.email}')">
+                            <i class="fas fa-envelope"></i>
+                            Send Email
+                        </button>
+                        <button class="action-btn btn-success" onclick="resetUserPassword('${user.id}')">
+                            <i class="fas fa-key"></i>
+                            Reset Password
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.querySelector('.modal-title').textContent = 'User Details';
+            document.getElementById('companyModal').style.display = 'block';
+        }
+
+        function contactUser(email) {
+            window.open(`mailto:${email}`, '_blank');
+        }
+
+        function resetUserPassword(userId) {
+            // Placeholder for password reset functionality
+            alert(`Password reset request sent for user ID: ${userId}`);
+            closeModal();
+        }
+
+        function updateCompanyUserCount(companyId, actualUserCount) {
+            // Update the company in the companies array
+            const companyIndex = companies.findIndex(c => c.id === companyId);
+            if (companyIndex !== -1) {
+                companies[companyIndex].userCount = actualUserCount;
+                console.log(`Updated company ${companyId} user count to ${actualUserCount}`);
+                
+                // Also update in filtered companies if it exists there
+                const filteredIndex = filteredCompanies.findIndex(c => c.id === companyId);
+                if (filteredIndex !== -1) {
+                    filteredCompanies[filteredIndex].userCount = actualUserCount;
+                }
+                
+                // Update the specific table row without refreshing the entire table
+                updateCompanyTableRow(companyId, actualUserCount);
+                
+                // Update the selected company info header if this is the currently selected company
+                if (selectedCompany && selectedCompany.id === companyId) {
+                    selectedCompany.userCount = actualUserCount;
+                    const companyNameElement = document.getElementById('selectedCompanyName');
+                    if (companyNameElement) {
+                        companyNameElement.textContent = `${selectedCompany.name} (${actualUserCount} users)`;
+                    }
+                }
+                
+                // Update dashboard stats to reflect the change
+                updateDashboardStats();
+            }
+        }
+
+        function updateCompanyTableRow(companyId, userCount) {
+            // Find the table row for this company and update the user count cell
+            const tableBody = document.getElementById('companiesTableBody');
+            const rows = tableBody.querySelectorAll('tr');
+            
+            rows.forEach(row => {
+                // Check if this row corresponds to the company (by looking at onclick attribute)
+                const onclick = row.getAttribute('onclick');
+                if (onclick && onclick.includes(`viewCompanyUsers('${companyId}')`)) {
+                    // Update user count cell
+                    const userCell = row.querySelector('.users-cell');
+                    if (userCell) {
+                        userCell.textContent = userCount;
+                    }
+                    
+                    // Update quota display dynamically
+                    const quotaCell = row.querySelector('.quota-cell .quota-display');
+                    if (quotaCell) {
+                        // Get the company data to access userQuota
+                        const company = companies.find(c => c.id === companyId);
+                        if (company) {
+                            const userQuota = company.userQuota || 0;
+                            
+                            // Create updated quota display
+                            const quotaDisplay = userQuota > 0 ? `${userCount}/${userQuota}` : (userQuota === 0 ? 'No limit' : 'Not set');
+                            const quotaClass = userQuota > 0 && userCount >= userQuota ? 'quota-exceeded' : 'quota-normal';
+                            
+                            // Update quota display text and class
+                            quotaCell.textContent = quotaDisplay;
+                            quotaCell.className = `quota-display ${quotaClass}`;
+                            
+                            console.log(`Updated quota display for company ${companyId}: ${quotaDisplay} (class: ${quotaClass})`);
+                        }
+                    }
+                    
+                    console.log(`Updated table row for company ${companyId} with user count ${userCount}`);
+                }
+            });
+        }
+
+        async function loadAllCompaniesUserCounts() {
+            console.log('Loading user counts for all companies...');
+            
+            if (!companies || companies.length === 0) {
+                console.log('No companies to load user counts for');
+                return;
+            }
+            
+            try {
+                // Process companies in batches to avoid overwhelming Firebase
+                const batchSize = 5;
+                for (let i = 0; i < companies.length; i += batchSize) {
+                    const batch = companies.slice(i, i + batchSize);
+                    const promises = batch.map(async (company) => {
+                        try {
+                            let userCount = 0;
+                            const seenEmails = new Set();
+                            
+                            // Try to load users from multiple paths
+                            const usersSnapshot1 = await database.ref(`/users/${company.id}`).once('value');
+                            const userData1 = usersSnapshot1.val();
+                            
+                            if (userData1) {
+                                Object.keys(userData1).forEach(userId => {
+                                    const user = userData1[userId];
+                                    const userEmail = user.email;
+                                    if (userEmail && userEmail !== 'Not provided' && !seenEmails.has(userEmail)) {
+                                        seenEmails.add(userEmail);
+                                        userCount++;
+                                    } else if (!userEmail || userEmail === 'Not provided') {
+                                        userCount++;
+                                    }
+                                });
+                            } else {
+                                const usersSnapshot2 = await database.ref(`/companies/${company.id}/users`).once('value');
+                                const userData2 = usersSnapshot2.val();
+                                if (userData2) {
+                                    Object.keys(userData2).forEach(userId => {
+                                        const user = userData2[userId];
+                                        const userEmail = user.email;
+                                        if (userEmail && userEmail !== 'Not provided' && !seenEmails.has(userEmail)) {
+                                            seenEmails.add(userEmail);
+                                            userCount++;
+                                        } else if (!userEmail || userEmail === 'Not provided') {
+                                            userCount++;
+                                        }
+                                    });
+                                }
+                            }
+                            
+                            // Check if admin exists and add to count only if not already counted
+                            try {
+                                const adminSnapshot = await database.ref(`/companies/${company.id}/admin`).once('value');
+                                const adminData = adminSnapshot.val();
+                                if (adminData && adminData.adminEmail) {
+                                    if (!seenEmails.has(adminData.adminEmail)) {
+                                        userCount += 1;
+                                        console.log(`Added admin to count for company ${company.id}: ${adminData.adminEmail}`);
+                                    }
+                                }
+                            } catch (adminError) {
+                                console.log(`Could not load admin for company ${company.id}:`, adminError.message);
+                            }
+                            
+                            company.userCount = userCount;
+                            console.log(`Company ${company.id} (${company.name}) has ${userCount} total unique users`);
+                            
+                        } catch (error) {
+                            console.error(`Error loading user count for company ${company.id}:`, error.message);
+                            company.userCount = 0;
+                        }
+                    });
+                    
+                    await Promise.all(promises);
+                }
+                
+                console.log('Finished loading user counts for all companies');
+            } catch (error) {
+                console.error('Error in loadAllCompaniesUserCounts:', error);
+            }
+        }
+
+        async function loadAllCompaniesUserQuotas() {
+            console.log('Loading user quotas for all companies...');
+            
+            // Process companies in batches to avoid overwhelming Firebase
+            const batchSize = 5;
+            for (let i = 0; i < companies.length; i += batchSize) {
+                const batch = companies.slice(i, i + batchSize);
+                const promises = batch.map(async (company) => {
+                    try {
+                        // Fetch user quota from /companies/{companyId}/userQuota
+                        const quotaSnapshot = await database.ref(`/companies/${company.id}/userQuota`).once('value');
+                        const quotaData = quotaSnapshot.val();
+                        
+                        let userQuota = 0;
+                        if (quotaData !== null && quotaData !== undefined) {
+                            // If it's a number, use it directly
+                            if (typeof quotaData === 'number') {
+                                userQuota = quotaData;
+                           
+                            }
+                            // If it's an object with a limit field
+                            else if (typeof quotaData === 'object' && quotaData.limit) {
+                                userQuota = quotaData.limit;
+                            }
+                            // If it's an object with a max field
+                            else if (typeof quotaData === 'object' && quotaData.max) {
+                                userQuota = quotaData.max;
+                            }
+                        }
+                        
+                        // Update the company's user quota
+                        company.userQuota = userQuota;
+                        console.log(`Company ${company.id} (${company.name}) has user quota: ${userQuota}`);
+                        
+                    } catch (error) {
+                        console.error(`Error loading user quota for company ${company.id}:`, error);
+                        company.userQuota = 0;
+                    }
+                });
+                
+                // Wait for this batch to complete before processing the next
+                await Promise.all(promises);
+            }
+            
+            console.log('Finished loading user quotas for all companies');
+        }
+
+        function refreshAllQuotaDisplays() {
+            console.log('Refreshing all quota displays...');
+            
+            companies.forEach(company => {
+                if (company && company.id) {
+                    updateCompanyTableRow(company.id, company.userCount || 0);
+                }
+            });
+            
+            console.log('Finished refreshing all quota displays');
+        }
+
+        async function loadCompanySubscriptions() {
+            console.log('Loading subscription data for all companies...');
+            
+            // Process companies in batches to avoid overwhelming Firebase
+            const batchSize = 5;
+            for (let i = 0; i < companies.length; i += batchSize) {
+                const batch = companies.slice(i, i + batchSize);
+                const promises = batch.map(async (company) => {
+                    try {
+                        // Fetch selectedPlan directly from the company root
+                        const subscriptionSnapshot = await database.ref(`/companies/${company.id}/selectedPlan`).once('value');
+                        const selectedPlan = subscriptionSnapshot.val();
+                        
+                        if (selectedPlan) {
+                            company.subscription = selectedPlan;
+                            company.selectedPlan = selectedPlan;
+                            console.log(`Updated subscription for company ${company.id} (${company.name}): ${selectedPlan}`);
+                        } else {
+                            console.log(`No selectedPlan found for company ${company.id}, keeping current: ${company.subscription || 'Basic'}`);
+                        }
+                        
+                    } catch (error) {
+                        console.error(`Error loading subscription for company ${company.id}:`, error);
+                    }
+                });
+                
+                // Wait for this batch to complete before processing the next
+                await Promise.all(promises);
+            }
+            
+            console.log('Finished loading subscription data for all companies');
+        }
+
+        // Auto-refresh data every 5 minutes
+        setInterval(loadDashboardData, 5 * 60 * 1000);
+
+        // Load authenticated super admin avatar and information
+        async function loadAuthenticatedUserAvatar() {
+            try {
+                console.log('Loading super admin avatar...');
+                
+                // Get super admin session data
+                const superAdminSession = localStorage.getItem('superAdminSession');
+                let superAdminData = null;
+                
+                if (superAdminSession) {
+                    try {
+                        superAdminData = JSON.parse(superAdminSession);
+                    } catch (error) {
+                        console.log('Could not parse super admin session data');
+                    }
+                }
+                
+                // Get super admin information from session
+                const adminEmail = superAdminData?.email || 'admin@dreamexdatalab.com';
+                const adminName = superAdminData?.name || 'Super Administrator';
+                const adminPhoto = superAdminData?.photo || null;
+                
+                console.log('Super Admin:', { email: adminEmail, name: adminName, photo: adminPhoto });
+                
+                // Update user profile button
+                const profileBtn = document.getElementById('userProfileBtn');
+                const profileImg = profileBtn ? profileBtn.querySelector('img') : null;
+                
+                if (profileImg) {
+                    if (adminPhoto && adminPhoto !== 'null' && adminPhoto !== 'undefined') {
+                        // Use super admin's photo
+                        profileImg.src = adminPhoto;
+                        profileImg.alt = adminName;
+                        console.log('Updated avatar with super admin photo:', adminPhoto);
+                    } else {
+                        // Try to load super admin avatar from Firebase
+                        await loadSuperAdminAvatarFromFirebase(adminEmail, profileImg);
+                    }
+                }
+                
+                // Update user info in profile dropdown
+                const userDisplayName = document.getElementById('userDisplayName');
+                const userDisplayEmail = document.getElementById('userDisplayEmail');
+                
+                if (userDisplayName) {
+                    userDisplayName.textContent = adminName;
+                }
+                
+                if (userDisplayEmail) {
+                    userDisplayEmail.textContent = adminEmail;
+                } else {
+                    // No super admin session found, set defaults
+                    setDefaultSuperAdminInfo();
+                }
+                
+            } catch (error) {
+                console.error('Error loading super admin avatar:', error);
+                // Set default super admin info on error
+                setDefaultSuperAdminInfo();
+            }
+        }
+
+        async function loadSuperAdminAvatarFromFirebase(adminEmail, profileImg) {
+            if (!adminEmail || !database) {
+                setDefaultSuperAdminAvatar(adminEmail, profileImg);
+                return;
+            }
+            
+            try {
+                console.log('Attempting to load super admin avatar from Firebase for:', adminEmail);
+                
+                // Try to load from super admin collection
+                const superAdminSnapshot = await database.ref('/superAdmins').once('value');
+                const superAdminsData = superAdminSnapshot.val();
+                
+                if (superAdminsData) {
+                    // Search through super admins to find matching email
+                    for (const adminId in superAdminsData) {
+                        const adminData = superAdminsData[adminId];
+                        if (adminData && adminData.email === adminEmail) {
+                            console.log('Found super admin data:', adminData);
+                            
+                            // Update avatar if photo exists
+                            if (adminData.photoURL || adminData.photo || adminData.profilePicture) {
+                                const photoURL = adminData.photoURL || adminData.photo || adminData.profilePicture;
+                                profileImg.src = photoURL;
+                                profileImg.alt = adminData.name || adminData.displayName || 'Super Administrator';
+                                
+                                // Store in session for future use
+                                const sessionData = {
+                                    email: adminEmail,
+                                    name: adminData.name || adminData.displayName,
+                                    photo: photoURL,
+                                    timestamp: new Date().toISOString()
+                                };
+                                localStorage.setItem('superAdminSession', JSON.stringify(sessionData));
+                                
+                                // Update profile dropdown info
+                                const userDisplayName = document.getElementById('userDisplayName');
+                                const userDisplayEmail = document.getElementById('userDisplayEmail');
+                                
+                                if (userDisplayName) {
+                                    userDisplayName.textContent = adminData.name || adminData.displayName || 'Super Administrator';
+                                }
+                                
+                                if (userDisplayEmail) {
+                                    userDisplayEmail.textContent = adminEmail;
+                                }
+                                
+                                console.log('Updated super admin avatar from Firebase:', photoURL);
+                                return;
+                            }
+                        }
+                    }
+                }
+                
+                // If no avatar found, use default
+                setDefaultSuperAdminAvatar(adminEmail, profileImg);
+                
+            } catch (error) {
+                console.error('Error loading super admin avatar from Firebase:', error);
+                setDefaultSuperAdminAvatar(adminEmail, profileImg);
+            }
+        }
+
+        function setDefaultSuperAdminAvatar(email, profileImg) {
+            // Create avatar with super admin crown icon
+            const canvas = document.createElement('canvas');
+            canvas.width = 80;
+            canvas.height = 80;
+            const ctx = canvas.getContext('2d');
+            
+            // Draw background with super admin colors
+            const gradient = ctx.createLinearGradient(0, 0, 80, 80);
+            gradient.addColorStop(0, '#667eea');
+            gradient.addColorStop(1, '#764ba2');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, 80, 80);
+            
+            // Draw crown icon
+            ctx.fillStyle = '#FFD700';
+            ctx.font = 'bold 32px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('👑', 40, 40);
+            
+            // Set the generated image as avatar
+            profileImg.src = canvas.toDataURL();
+            profileImg.alt = 'Super Administrator';
+            
+            console.log('Set default super admin avatar with crown icon');
+        }
+
+        function setDefaultSuperAdminInfo() {
+            // Set default super admin information
+            const userDisplayName = document.getElementById('userDisplayName');
+            const userDisplayEmail = document.getElementById('userDisplayEmail');
+            const profileImg = document.querySelector('#userProfileBtn img');
+            
+            if (userDisplayName) {
+                userDisplayName.textContent = 'Super Administrator';
+            }
+            
+            if (userDisplayEmail) {
+                userDisplayEmail.textContent = 'admin@dreamexdatalab.com';
+            }
+            
+            if (profileImg) {
+                setDefaultSuperAdminAvatar('admin@dreamexdatalab.com', profileImg);
+            }
+        }
+
+        // Header Navigation Functions
+        document.addEventListener('DOMContentLoaded', function() {
+            // Notification dropdown toggle
+            const notificationBtn = document.getElementById('notificationBtn');
+            const notificationDropdown = document.querySelector('.notification-dropdown');
+            
+            if (notificationBtn && notificationDropdown) {
+                notificationBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    notificationDropdown.style.display = notificationDropdown.style.display === 'block' ? 'none' : 'block';
+                    // Close user dropdown if open
+                    document.querySelector('.profile-dropdown').style.display = 'none';
+                });
+            }
+
+            // User profile dropdown toggle
+            const userProfileBtn = document.getElementById('userProfileBtn');
+            const profileDropdown = document.querySelector('.profile-dropdown');
+            
+            if (userProfileBtn && profileDropdown) {
+                userProfileBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    profileDropdown.style.display = profileDropdown.style.display === 'block' ? 'none' : 'block';
+                    // Close notification dropdown if open
+                    notificationDropdown.style.display = 'none';
+                });
+            }
+
+            // Close dropdowns when clicking outside
+            document.addEventListener('click', function(e) {
+                if (notificationDropdown) {
+                    notificationDropdown.style.display = 'none';
+                }
+                if (profileDropdown) {
+                    profileDropdown.style.display = 'none';
+                }
+            });
+
+            // Mark all notifications as read
+            const markAllReadBtn = document.querySelector('.mark-all-read');
+            if (markAllReadBtn) {
+                markAllReadBtn.addEventListener('click', function() {
+                    const notificationBadge = document.querySelector('.notification-badge');
+                    if (notificationBadge) {
+                        notificationBadge.textContent = '0';
+                    }
+                    // Here you would typically update the notification status in the database
+                    console.log('Marked all notifications as read');
+                });
+            }
+
+            // Load notifications (placeholder function)
+            loadNotifications();
+        });
+
+        function loadNotifications() {
+            // Placeholder function for loading notifications
+            // In a real implementation, this would fetch notifications from the database
+            const notificationBadge = document.querySelector('.notification-badge');
+            const notificationList = document.querySelector('.notification-list');
+            
+            if (notificationBadge) {
+                // Set a placeholder count
+                notificationBadge.textContent = '0';
+            }
+            
+            if (notificationList) {
+                // Add placeholder message
+                notificationList.innerHTML = `
+                    <div style="padding: 2rem; text-align: center; color: #6c757d;">
+                        <i class="fas fa-bell-slash" style="font-size: 2rem; margin-bottom: 1rem; opacity: 0.3;"></i>
+                        <p>No new notifications</p>
+                    </div>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>

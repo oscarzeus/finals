@@ -1,0 +1,3189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fleet Management - Dreamex Datalab HSE</title>
+    <!-- Firebase v8 (same as staff.html) -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+    <!-- jsPDF for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- EmailJS -->
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <script src="js/emailjs-service.js"></script>
+    <!-- Icons / Fonts / (Font Awesome already imported via @import in staff) -->
+    <style>
+        /* --- COPIED CORE STYLE BLOCKS FROM staff.html (trimmed to essentials but class names kept identical) --- */
+        @import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css');
+        :root { --primary-color:#2c3e50; --secondary-color:#3498db; --accent-color:#3498db; --text-color:#333; --bg-color:#f5f6fa; --sidebar-width:250px; --blue:#3498db; --green:#2ecc71; --purple:#9b59b6; --orange:#e67e22; --red:#e74c3c; --font-family:'Inter',system-ui,-apple-system,sans-serif; --base-font-size:.9rem; --font-scale:1; --bg-primary:#ffffff; --bg-secondary:#f8f9fa; --text-primary:#333333; --text-secondary:#666666; --border-color:#e0e0e0; --spacing-unit:1rem; --padding-sm:.5rem; --padding-md:1rem; --padding-lg:1.5rem; --transition-speed:.2s; }
+        [data-theme="dark"] { --bg-primary:#1a1a1a; --bg-secondary:#2d2d2d; --text-primary:#ffffff; --text-secondary:#cccccc; --border-color:#404040; }
+        * {margin:0;padding:0;box-sizing:border-box;}
+        body {font-family:var(--font-family); font-size:var(--base-font-size); line-height:calc(1.5 * var(--font-scale)); color:var(--text-primary); background:#f8f9fa;}
+        .app-container {display:flex; min-height:100vh;}
+        .sidebar {width:var(--sidebar-width); background:var(--primary-color); color:#fff; padding:1rem; position:fixed; height:100vh; overflow-y:auto; z-index:1000; transition:transform .3s ease;}
+        .sidebar.collapsed {transform:translateX(-100%);} 
+        .main-content {flex:1; margin-left:var(--sidebar-width); padding:.5rem; padding-top:4rem; width:calc(100% - var(--sidebar-width));}
+        .top-nav {display:flex; justify-content:space-between; align-items:center; padding:.5rem .75rem; background:#fff; box-shadow:0 2px 5px rgba(0,0,0,.1); margin-bottom:.3rem; position:fixed; top:.25rem; right:.5rem; left:calc(var(--sidebar-width) + .5rem); height:50px; min-height:50px; z-index:100; transition:left .3s ease;}
+        .top-nav-left {display:flex; align-items:center; gap:1rem;}
+        .sidebar-toggle-btn {background:none; border:none; cursor:pointer; font-size:1.2rem; padding:.5rem; display:flex; align-items:center; justify-content:center; color:var(--text-secondary);} 
+        .menu {list-style:none; margin-top:2rem;}
+        .menu li {margin-bottom:.5rem;}
+        .menu a {color:#fff; text-decoration:none; display:flex; align-items:center; padding:.75rem 1rem; border-radius:5px; transition:background-color .3s;}
+        .menu a i {margin-right:10px;}
+        .menu a:hover, .menu a.active {background:var(--secondary-color);} 
+        .menu-dropdown .submenu {display:none; list-style:none; margin-left:2rem; margin-top:.5rem;}
+        .menu-dropdown:hover .submenu {display:block;}
+        .content {width:100%; margin:0; padding:.75rem; background:#fff; border-radius:6px; box-shadow:0 1px 3px rgba(0,0,0,.08);} 
+        table {width:100%; border-collapse:collapse; margin-top:.75rem;} 
+        th,td {padding:.5rem .75rem; text-align:left; border-bottom:1px solid #ddd; font-size:.8rem;} 
+        th {background:#f5f5f5; font-weight:600;} 
+        /* Hide Tank Capacity column */
+        #vehicleTable th:nth-child(9), #vehicleTable td:nth-child(9) { display: none; } 
+        /* Enhanced Modal Styles (exact copy from staff.html) */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease-in-out;
+        }
+        .modal.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal-content {
+            background: linear-gradient(to bottom right, #ffffff, #f8f9fa);
+            border-radius: 16px;
+            width: 95%;
+            max-width: 900px;
+            max-height: 90vh;
+            overflow: hidden;
+            position: relative;
+            transform: scale(0.7);
+            opacity: 0;
+            transition: all 0.3s ease-in-out;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .modal.show .modal-content {
+            transform: scale(1);
+            opacity: 1;
+        }
+        .modal-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.95);
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.03);
+        }
+        .modal-header h5 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin: 0;
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .modal-header h5::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 40px;
+            height: 3px;
+            background: #3b82f6;
+            border-radius: 2px;
+        }
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #666;
+            cursor: pointer;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+        .close-btn:hover {
+            background-color: #f0f0f0;
+            color: #333;
+            transform: rotate(90deg);
+        }
+        .modal-body {
+            padding: 1.25rem 1.5rem;
+            overflow-y: auto;
+            max-height: calc(90vh - 200px);
+            scrollbar-width: thin;
+            scrollbar-color: #ddd transparent;
+            position: relative;
+        }
+        .modal-body::-webkit-scrollbar {
+            width: 6px;
+        }
+        .modal-body::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .modal-body::-webkit-scrollbar-thumb {
+            background-color: #ddd;
+            border-radius: 3px;
+        }
+        .modal-body::-webkit-scrollbar-thumb:hover {
+            background-color: #bbb;
+        }
+        .modal-footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid rgba(0, 0, 0, 0.08);
+            display: flex;
+            gap: 0.85rem;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            background: rgba(255, 255, 255, 0.95);
+            position: sticky;
+            bottom: 0;
+            z-index: 2;
+            box-shadow: 0 -2px 15px rgba(0, 0, 0, 0.03);
+        }
+        /* Form Layout Optimization */
+        .form-row {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
+        }
+        .form-row .form-group {
+            flex: 1;
+            margin-bottom: 0.9rem;
+        }
+        .form-row-3 {
+            display: flex;
+            gap: 0.8rem;
+            align-items: flex-start;
+        }
+        .form-row-3 .form-group {
+            flex: 1;
+            margin-bottom: 0.9rem;
+        }
+        .form-row-4 {
+            display: flex;
+            gap: 0.6rem;
+            align-items: flex-start;
+        }
+        .form-row-4 .form-group {
+            flex: 1;
+            margin-bottom: 0.9rem;
+        }
+        .form-row-5 {
+            display: flex;
+            gap: 0.5rem;
+            align-items: flex-start;
+        }
+        .form-row-5 .form-group {
+            flex: 1;
+            margin-bottom: 0.9rem;
+        }
+        @media (max-width: 1024px) {
+            .form-row-3 {
+                flex-wrap: wrap;
+            }
+            .form-row-3 .form-group {
+                flex: 1 1 calc(50% - 0.4rem);
+            }
+            .form-row-4 {
+                flex-wrap: wrap;
+            }
+            .form-row-4 .form-group {
+                flex: 1 1 calc(50% - 0.3rem);
+            }
+            .form-row-5 {
+                flex-wrap: wrap;
+            }
+            .form-row-5 .form-group {
+                flex: 1 1 calc(50% - 0.25rem);
+            }
+        }
+        @media (max-width: 768px) {
+            .form-row, .form-row-3, .form-row-4, .form-row-5 {
+                flex-direction: column;
+                gap: 0;
+            }
+            .form-row-3 .form-group, .form-row-4 .form-group, .form-row-5 .form-group {
+                flex: 1 1 100%;
+            }
+        } 
+        .form-group {margin-bottom:.9rem;} 
+        .form-group label {display:block; margin-bottom:.45rem; font-weight:600; font-size:.65rem; text-transform:uppercase; letter-spacing:.5px;} 
+        .form-group input, .form-group select, .form-group textarea {width:100%; padding:.55rem .6rem; border:1px solid #ddd; border-radius:6px; font-size:.75rem; font-family: inherit;} 
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {outline:none; border-color:var(--secondary-color); box-shadow:0 0 0 2px rgba(52,152,219,.2);} 
+        .form-group textarea {resize: vertical; min-height: 70px;} 
+        .btn {padding:.45rem .85rem; border:none; border-radius:6px; cursor:pointer; font-size:.7rem; font-weight:600; transition:.2s;} 
+        .btn-primary {background:var(--primary-color); color:#fff;} 
+        .btn-secondary {background:var(--secondary-color); color:#fff;} 
+        .btn-danger {background:var(--red); color:#fff;} 
+        .btn:hover {opacity:.9; transform:translateY(-1px);} 
+        .fab {position:fixed; right:1.5rem; bottom:1.5rem; width:40px; height:40px; border-radius:50%; background:var(--secondary-color); color:#fff; font-size:1.2rem; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 10px rgba(0,0,0,.25);} 
+        .error {color:#e74c3c; font-size:.6rem; margin-top:.25rem; display:none;} 
+        .invalid {border-color:#e74c3c !important;} 
+        
+        /* Vehicle Details Modal Styles */
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            padding: 0.5rem 0;
+        }
+        .detail-section {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 1rem;
+            border: 1px solid #e9ecef;
+        }
+        .detail-section.full-width {
+            grid-column: 1 / -1;
+        }
+        .detail-section h4 {
+            margin: 0 0 1rem 0;
+            color: var(--primary-color);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 0.5rem;
+        }
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 0.4rem 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+        .detail-label {
+            font-weight: 600;
+            color: #495057;
+            font-size: 0.75rem;
+            flex: 0 0 40%;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .detail-value {
+            color: #212529;
+            text-align: right;
+            flex: 1;
+            font-size: 0.8rem;
+            word-wrap: break-word;
+        }
+        .detail-value.status-active {
+            color: #28a745;
+            font-weight: 600;
+        }
+        .detail-value.status-inactive {
+            color: #dc3545;
+            font-weight: 600;
+        }
+        .detail-value.status-maintenance {
+            color: #ffc107;
+            font-weight: 600;
+        }
+        .detail-notes {
+            background: white;
+            padding: 0.75rem;
+            border-radius: 6px;
+            border: 1px solid #dee2e6;
+            font-size: 0.8rem;
+            line-height: 1.4;
+            color: #495057;
+            white-space: pre-wrap;
+        }
+        
+        /* Attachment Styles */
+        .attachment-info {
+            width: 100%;
+        }
+        .attachment-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem;
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            font-size: 0.75rem;
+        }
+        .attachment-name {
+            flex: 1;
+            color: #495057;
+            font-weight: 500;
+        }
+        .attachment-actions {
+            display: flex;
+            gap: 0.25rem;
+        }
+        .btn-link {
+            background: none;
+            border: none;
+            color: var(--secondary-color);
+            cursor: pointer;
+            font-size: 0.7rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        .btn-link:hover {
+            background: var(--secondary-color);
+            color: white;
+            transform: translateY(-1px);
+        }
+        .no-attachment {
+            color: #6c757d;
+            font-style: italic;
+            font-size: 0.75rem;
+        }
+        
+        /* Image Viewer Modal Styles */
+        .image-viewer-modal {
+            z-index: 1060;
+        }
+        .image-viewer-content {
+            max-width: 90vw;
+            max-height: 90vh;
+            width: auto;
+        }
+        .image-viewer-body {
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            max-height: 70vh;
+            overflow: hidden;
+        }
+        .viewer-image {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 0;
+        }
+        
+        /* Action Buttons Styles */
+        .actions-cell {
+            text-align: center;
+            padding: 0.5rem;
+            white-space: nowrap;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 0.25rem;
+            justify-content: center;
+            align-items: center;
+        }
+        .btn-action {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0.4rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+        }
+        .btn-action:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .btn-edit {
+            color: #007bff;
+            background: rgba(0, 123, 255, 0.1);
+        }
+        .btn-edit:hover {
+            background: #007bff;
+            color: white;
+        }
+        .btn-view {
+            color: #28a745;
+            background: rgba(40, 167, 69, 0.1);
+        }
+        .btn-view:hover {
+            background: #28a745;
+            color: white;
+        }
+        .btn-delete {
+            color: #dc3545;
+            background: rgba(220, 53, 69, 0.1);
+        }
+        .btn-delete:hover {
+            background: #dc3545;
+            color: white;
+        }
+        
+        /* Delete Confirmation Modal Styles */
+        .confirmation-modal {
+            z-index: 1070;
+        }
+        .delete-confirmation-content {
+            text-align: center;
+        }
+        .vehicle-info {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border: 1px solid #dee2e6;
+        }
+        .vehicle-info h6 {
+            margin: 0 0 0.5rem 0;
+            color: #495057;
+            font-size: 0.9rem;
+        }
+        .vehicle-details {
+            font-size: 1rem;
+            color: #212529;
+        }
+        .vehicle-details strong {
+            color: #dc3545;
+        }
+        .vehicle-details small {
+            color: #6c757d;
+            display: block;
+            margin-top: 0.25rem;
+        }
+        .warning-message {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 6px;
+            padding: 0.75rem;
+            color: #856404;
+            font-size: 0.9rem;
+        }
+        .warning-message i {
+            color: #f39c12;
+            margin-right: 0.5rem;
+        }
+        
+        @media (max-width: 768px) {
+            .details-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            .detail-row {
+                flex-direction: column;
+                gap: 0.25rem;
+            }
+            .detail-label {
+                flex: none;
+            }
+            .detail-value {
+                text-align: left;
+            }
+        }
+        
+        /* Header Company Logo Styles */
+        .header-company-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 2px solid #e9ecef;
+            display: none;
+        }
+        .header-company-logo.visible {
+            display: block;
+        }
+        .company-name-header {
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 1.1rem;
+            display: inline-block;
+        }
+        /* Page Header Styles */
+        .staff-management-content {
+            padding: 0.5rem 0;
+            width: 100%;
+            margin: 0;
+            max-width: none;
+        }
+        .page-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 0.5rem;
+            box-shadow: 0 18px 54px rgba(0,0,0,0.22), 0 10px 28px rgba(0,0,0,0.16), 0 5px 14px rgba(0,0,0,0.12);
+            margin-bottom: 0.5rem;
+            margin: 0 0 0.5rem 0;
+            transition: box-shadow 0.3s ease;
+        }
+        .page-header:hover {
+            box-shadow: 0 22px 66px rgba(0,0,0,0.28), 0 14px 36px rgba(0,0,0,0.20), 0 7px 18px rgba(0,0,0,0.15);
+        }
+        .page-title {
+            font-size: 0.9rem;
+            color: white;
+            margin-bottom: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            flex: 1;
+            text-align: center;
+        }
+        .page-title i {
+            font-size: 0.9rem;
+        }
+        .header-top-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 2rem;
+            margin-bottom: 0;
+            min-height: 1.5rem;
+        }
+        .header-left {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+        }
+        .header-right {
+            position: absolute;
+            right: 0;
+        }
+        /* Notification & Profile Styles */
+        .notifications {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .notification-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            position: relative;
+            font-size: 1.2rem;
+            padding: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: var(--accent-color);
+            color: white;
+            border-radius: 50%;
+            padding: 0.2rem 0.5rem;
+            font-size: 0.7rem;
+        }
+        .notification-dropdown {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 100%;
+            width: 300px;
+            background-color: white;
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+        }
+        .notification-dropdown.show {
+            display: block;
+        }
+        .user-profile {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .profile-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0.25rem;
+            display: flex;
+            align-items: center;
+        }
+        .profile-btn img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .profile-dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: #fff;
+            border-radius: 4px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            min-width: 200px;
+            z-index: 1000;
+        }
+        .profile-dropdown.show {
+            display: block;
+        }
+        .profile-dropdown ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .profile-dropdown ul li {
+            padding: 0;
+        }
+        .profile-dropdown ul li a {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            color: #333;
+            text-decoration: none;
+            transition: background-color 0.2s;
+        }
+        .profile-dropdown ul li a:hover {
+            background-color: #f8f9fa;
+        }
+        .profile-dropdown ul li a i {
+            margin-right: 10px;
+            width: 16px;
+            color: #666;
+        }
+        /* Permission visibility */
+        [data-feature]:not(.menu-visible) {display:none !important;} .menu-dropdown:not(.menu-visible){display:none !important;} .menu-loading [data-feature]{display:block !important;} .menu-loading .menu-dropdown{display:block !important;}
+        @media (max-width:768px){ .sidebar{width:100%; height:auto; position:relative;} .main-content{margin-left:0; width:100%; padding-top:1rem;} .top-nav{position:relative; left:0; right:0; top:0; margin-bottom:1rem;} .sidebar.collapsed{display:none;} .header-company-logo{width:32px;height:32px;} .company-name-header{font-size:1rem;} }
+        /* --- Added: Select2 CSS (from staff.html) --- */
+        .select2-container{box-sizing:border-box;display:inline-block;margin:0;position:relative;vertical-align:middle}.select2-container .select2-selection--single{box-sizing:border-box;cursor:pointer;display:block;height:28px;user-select:none;-webkit-user-select:none}.select2-container .select2-selection--single .select2-selection__rendered{color:#444;line-height:28px;padding-left:8px;padding-right:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.select2-container .select2-selection--single .select2-selection__clear{cursor:pointer;float:right;font-weight:bold}.select2-container .select2-selection--single .select2-selection__placeholder{color:#999}.select2-container .select2-selection--single .select2-selection__arrow{height:26px;position:absolute;top:1px;right:1px;width:20px}.select2-container .select2-selection--single .select2-selection__arrow b{border-color:#888 transparent transparent transparent;border-style:solid;border-width:5px 4px 0 4px;height:0;left:50%;margin-left:-4px;margin-top:-2px;position:absolute;top:50%;width:0}.select2-container[dir="rtl"] .select2-selection--single .select2-selection__clear{float:left}.select2-container[dir="rtl"] .select2-selection--single .select2-selection__rendered{padding-left:20px;padding-right:8px}.select2-container .select2-selection--multiple{box-sizing:border-box;cursor:pointer;display:block;min-height:32px;user-select:none;-webkit-user-select:none}.select2-container .select2-selection--multiple .select2-selection__rendered{color:#444;cursor:text;overflow:hidden;padding-left:8px;text-overflow:ellipsis;white-space:nowrap}.select2-container .select2-selection--multiple .select2-selection__rendered li{list-style:none}.select2-container .select2-selection--multiple .select2-selection__clear{cursor:pointer;float:right;font-weight:bold;margin-top:5px;margin-right:10px}.select2-container .select2-selection--multiple .select2-selection__choice{background-color:#e4e4e4;border:1px solid #aaa;border-radius:4px;cursor:default;float:left;margin-right:5px;margin-top:5px;padding:0 5px}.select2-container .select2-selection--multiple .select2-selection__choice__remove{color:#999;cursor:pointer;display:inline-block;font-weight:bold;margin-right:2px}.select2-container .select2-selection--multiple .select2-selection__choice__remove:hover{color:#333}.select2-container .select2-search--inline{float:left}.select2-container .select2-search--inline .select2-search__field{box-sizing:border-box;border:none;font-size:100%;margin-top:5px;padding:0}.select2-container .select2-search--inline .select2-search__field::-webkit-search-cancel-button{-webkit-appearance:none}.select2-dropdown{background-color:#fff;border:1px solid #aaa;border-radius:4px;box-sizing:border-box;display:block;position:absolute;left:-100000px;width:100%;z-index:1051}.select2-results{display:block}.select2-results__options{list-style:none;margin:0;padding:0}.select2-results__option{padding:6px;user-select:none;-webkit-user-select:none}.select2-results__option[aria-selected]{cursor:pointer}.select2-results__option[aria-selected=true]{background-color:#5897fb;color:#fff}.select2-results__option[aria-selected=false]:hover{background-color:#f5f5f5}.select2-results__option--highlighted[aria-selected]{background-color:#5897fb;color:#fff}.select2-results__option--highlighted[aria-selected=false]{background-color:#5897fb;color:#fff}.select2-results__group{cursor:default;display:block;padding:6px}.select2-container--default .select2-selection--single{background-color:#fff;border:1px solid #aaa;border-radius:4px}.select2-container--default .select2-selection--single .select2-selection__rendered{color:#444;line-height:28px}.select2-container--default .select2-selection--single .select2-selection__clear{cursor:pointer;float:right;font-weight:bold}.select2-container--default .select2-selection--single .select2-selection__placeholder{color:#999}.select2-container--default .select2-selection--single .select2-selection__arrow{height:26px;position:absolute;top:1px;right:1px;width:20px}.select2-container--default .select2-selection--single .select2-selection__arrow b{border-color:#888 transparent transparent transparent;border-style:solid;border-width:5px 4px 0 4px;height:0;left:50%;margin-left:-4px;margin-top:-2px;position:absolute;top:50%;width:0}.select2-container--default[dir="rtl"] .select2-selection--single .select2-selection__clear{float:left}.select2-container--default[dir="rtl"] .select2-selection--single .select2-selection__rendered{padding-left:20px;padding-right:8px}.select2-container--default .select2-selection--multiple{background-color:#fff;border:1px solid #aaa;border-radius:4px;cursor:text}.select2-container--default .select2-selection--multiple .select2-selection__rendered{box-sizing:border-box;list-style:none;margin:0;padding:0 5px;width:100%}.select2-container--default .select2-selection--multiple .select2-selection__choice{background-color:#e4e4e4;border:1px solid #aaa;border-radius:4px;cursor:default;float:left;margin-right:5px;margin-top:5px;padding:0 5px}.select2-container--default .select2-selection--multiple .select2-selection__choice__remove{color:#999;cursor:pointer;display:inline-block;font-weight:bold;margin-right:2px}.select2-container--default .select2-selection--multiple .select2-selection__choice__remove:hover{color:#333}.select2-container--default.select2-container--focus .select2-selection--multiple{border:solid black 1px;outline:0}.select2-container--default.select2-container--disabled .select2-selection--multiple,.select2-container--default.select2-container--disabled .select2-selection--single{background-color:#eee;cursor:default}.select2-container--default.select2-container--disabled .select2-selection__clear{display:none}.select2-container--default.select2-container--disabled .select2-selection--multiple .select2-selection__choice{background-color:#e4e4e4;border:1px solid #aaa;color:#999}.select2-container--default.select2-container--disabled .select2-selection--multiple .select2-selection__choice__remove{display:none}.select2-container--default.select2-container--open.select2-container--above .select2-selection--single,.select2-container--default.select2-container--open.select2-container--above .select2-selection--multiple{border-top-left-radius:0;border-top-right-radius:0}.select2-container--default.select2-container--open.select2-container--below .select2-selection--single,.select2-container--default.select2-container--open.select2-container--below .select2-selection--multiple{border-bottom-left-radius:0;border-bottom-right-radius:0}.select2-container--default .select2-search--dropdown .select2-search__field{border:1px solid #aaa}.select2-container--default .select2-results>.select2-results__options{max-height:200px;overflow-y:auto}.select2-container--default .select2-results__option[role=group]{padding:0}.select2-container--default .select2-results__option[aria-disabled=true]{color:#999}.select2-container--default .select2-results__option[aria-selected=true]{background-color:#5897fb}.select2-container--default .select2-results__option .select2-results__option{padding-left:1em}.select2-container--default .select2-results__option .select2-results__option .select2-results__option{margin-left:-1em;padding-left:2em}.select2-container--default .select2-results__option .select2-results__option .select2-results__option .select2-results__option{margin-left:-2em;padding-left:3em}.select2-container--default .select2-results__option .select2-results__option .select2-results__option .select2-results__option .select2-results__option{margin-left:-3em;padding-left:4em}.select2-container--default .select2-results__option .select2-results__option .select2-results__option .select2-results__option .select2-results__option .select2-results__option{margin-left:-4em;padding-left:5em}.select2-container--default .select2-results__option .select2-results__option .select2-results__option .select2-results__option .select2-results__option .select2-results__option .select2-results__option{margin-left:-5em;padding-left:6em}.select2-container--default .select2-results__option--highlighted[aria-selected]{background-color:#5897fb;color:#fff}.select2-container--default .select2-results__group{cursor:default;display:block;padding:6px}
+        /* --- Added: Enhanced Modal Styles (from staff.html) --- */
+        .modal.show .modal-content {animation:modalSlide .25s ease-out;} @keyframes modalSlide{from{transform:translateY(15px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+        /* --- Added: Top Nav Right Styling --- */
+        .top-nav-right { display: flex; align-items: center; gap: 1.5rem; }
+        /* Notification System */
+        .notification {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 10000;
+            min-width: 300px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            animation: slideIn 0.3s ease;
+        }
+        .notification-success { border-left: 4px solid #28a745; }
+        .notification-error { border-left: 4px solid #dc3545; }
+        .notification-warning { border-left: 4px solid #ffc107; }
+        .notification-info { border-left: 4px solid #17a2b8; }
+        .notification-content {
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #000000;
+        }
+        .notification-close {
+            margin-left: auto;
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: #666;
+        }
+        .notification-close:hover {
+            color: #333;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+    </style>
+    <!-- jsPDF / XLSX / Chart.js (kept for parity; vehicle page may not use yet) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
+</head>
+<body>
+<div class="app-container">
+    <!-- Sidebar (copied from staff.html) -->
+    <nav class="sidebar menu-loading" id="sidebarMenu">
+        <div class="logo"><h2>Dreamex Datalab</h2></div>
+        <ul class="menu" id="roleBasedMenu">
+            <li class="menu-item" data-feature="home_view" data-requires-permission="home_view"><a href="index.html"><i class="fas fa-home"></i> Home</a></li>
+            <li class="menu-dropdown" data-feature="health_view" data-requires-permission="health_view">
+                <a href="#"><i class="fas fa-medkit"></i> Health</a>
+                <ul class="submenu">
+                    <li data-feature="health_assessment_view" data-requires-permission="health_assessment_view"><a href="health-assessment.html">Assessment</a></li>
+                    <li data-feature="health_consultation_view" data-requires-permission="health_consultation_view"><a href="health-consultation.html">Consultation</a></li>
+                    <li data-feature="medical_folder_view" data-requires-permission="medical_folder_view"><a href="medical-folder.html">Medical Folder</a></li>
+                </ul>
+            </li>
+            <li class="menu-dropdown" data-feature="safety_view" data-requires-permission="safety_view">
+                <a href="#"><i class="fas fa-shield-alt"></i> Safety</a>
+                <ul class="submenu">
+                    <li data-feature="training_view" data-requires-permission="training_view"><a href="trainingboard.html">Training</a></li>
+                    <li data-feature="risk_view" data-requires-permission="risk_view"><a href="riskboard.html">Risk Management</a></li>
+                    <li data-feature="jsa_view" data-requires-permission="jsa_view"><a href="jsaboard.html">Job Safety Analysis</a></li>
+                    <li data-feature="ptw_view" data-requires-permission="ptw_view"><a href="ptwboard.html">Permit to Work</a></li>
+                    <li data-feature="incident_view" data-requires-permission="incident_view"><a href="incidentboard.html">Incident Reports</a></li>
+                    <li data-feature="inspection_view" data-requires-permission="inspection_view"><a href="inspectionboard.html">Inspection</a></li>
+                    <li data-feature="audit_view" data-requires-permission="audit_view"><a href="auditboard.html">Audit</a></li>
+                </ul>
+            </li>
+            <li class="menu-dropdown" data-feature="fuel_management">
+                <a href="#"><i class="fas fa-gas-pump"></i> Fuel Management</a>
+                <ul class="submenu">
+                    <li data-feature="vessel_offloading"><a href="vessel-offloading.html">Vessel Offloading</a></li>
+                    <li data-feature="fuel_storage"><a href="fuel-storage-status.html">Fuel Storage Status</a></li>
+                    <li data-feature="tank_transfer"><a href="tank-transfer.html">Tank-to-Tank Transfer</a></li>
+                    <li data-feature="truck_loading"><a href="fuel-truck-loading.html">Fuel Truck Loading</a></li>
+                    <li data-feature="quality_analysis"><a href="fuel-quality-analysis.html">Fuel Quality Analysis</a></li>
+                    <li data-feature="fuel_distribution"><a href="fueldistrib.html">Fuel Distribution</a></li>
+                    <li data-feature="fuel_consumption_analysis"><a href="fuelanalys.html">Consumption Analysis</a></li>
+                </ul>
+            </li>
+            <li class="menu-dropdown" data-feature="environment_view">
+                <a href="#"><i class="fas fa-leaf"></i> Environment</a>
+                <ul class="submenu"><li data-feature="water_view"><a href="waterboard.html">Water Quality</a></li></ul>
+            </li>
+            <li class="menu-dropdown" data-feature="security_view">
+                <a href="#"><i class="fas fa-lock"></i> Security</a>
+                <ul class="submenu">
+                    <li data-feature="access_view"><a href="accessboard.html">Access Request</a></li>
+                    <li data-feature="removal_view"><a href="removalboard.html">Property Removal</a></li>
+                </ul>
+            </li>
+            <li class="menu-dropdown" data-feature="logistics_view" data-requires-permission="logistics_view">
+                <a href="#"><i class="fas fa-truck"></i> Logistics</a>
+                <ul class="submenu">
+                    <li data-feature="fleet_view" data-requires-permission="fleet_view"><a href="fleetboard.html">Fleet Management</a></li>
+                </ul>
+            </li>
+            <li class="menu-dropdown" data-feature="hr_view" data-requires-permission="hr_view">
+                <a href="#"><i class="fas fa-users"></i> HR</a>
+                <ul class="submenu">
+                    <li data-feature="human_hr_view" data-requires-permission="human_hr_view"><a href="human-hr.html">Human HR</a></li>
+                    <li data-feature="staff_management_view" data-requires-permission="staff_management_view"><a href="staff.html">Staffing</a></li>
+                    <li data-feature="authority_to_recruit_view" data-requires-permission="authority_to_recruit_view"><a href="recruit.html">Authority to Recruit</a></li>
+                    <li data-feature="job_advertising_view" data-requires-permission="job_advertising_view"><a href="jobpost.html">Job Advertising</a></li>
+                    <li data-feature="screening_view" data-requires-permission="screening_view"><a href="jobscreen.html">Screening</a></li>
+                    <li data-feature="interview_view" data-requires-permission="interview_view"><a href="interview.html">Interview</a></li>
+                    <li data-feature="offer_view" data-requires-permission="offer_view"><a href="offer.html">Offer Management</a></li>
+                    <li data-feature="contract_view" data-requires-permission="contract_view"><a href="contract.html">Contract Management</a></li>
+                    <li data-feature="onboarding_view" data-requires-permission="onboarding_view"><a href="onboard.html">Onboarding</a></li>
+                    <li data-feature="kpi_dashboard_view" data-requires-permission="kpi_dashboard_view"><a href="kpi.html">KPI</a></li>
+                </ul>
+            </li>
+            <li data-feature="communication_view"><a href="info.html"><i class="fas fa-comments"></i> Communication</a></li>
+            <li class="menu-dropdown" data-feature="settings_view">
+                <a href="#"><i class="fas fa-cog"></i> Settings</a>
+                <ul class="submenu">
+                    <li data-feature="account_settings_view"><a href="account.html">Account Settings</a></li>
+                    <li data-feature="company_management_view"><a href="companymanagement.html">Company Management</a></li>
+                    <li data-feature="approval_settings_view"><a href="approval-settings.html">Approval Flow Settings</a></li>
+                    <li data-feature="field_setup_view"><a href="fieldsetup.html">Field Setup</a></li>
+                    <li data-feature="preferences_view"><a href="preferences.html">Preferences</a></li>
+                    <li data-feature="notification_settings_view"><a href="notification-settings.html">Notification Settings</a></li>
+                    <li data-feature="audit_log_view"><a href="auditlog.html"><i class="fas fa-history"></i> Audit Log</a></li>
+                    <li data-feature="user_management_view"><a href="users.html">User & Role Management</a></li>
+                    <li data-feature="role_permissions_view"><a href="roles.html">Role Permissions</a></li>
+                </ul>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Main area -->
+    <main class="main-content" id="mainContent">
+        <!-- Top Navigation (exact copy from staff.html) -->
+        <header class="top-nav">
+            <div class="top-nav-left">
+                <button id="sidebarToggle" class="sidebar-toggle-btn">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <img id="headerCompanyLogo" class="header-company-logo" alt="Company Logo">
+                <span id="headerCompanyName" class="company-name-header"></span>
+            </div>
+            <div class="top-nav-right">
+                <div class="notifications">
+                    <button id="notificationBtn" class="notification-btn">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge">0</span>
+                    </button>
+                    <div class="notification-dropdown">
+                        <div class="notification-header">
+                            <h3>Notifications</h3>
+                            <button class="mark-all-read">Mark all as read</button>
+                        </div>
+                        <div class="notification-list"></div>
+                    </div>
+                </div>
+                <div class="user-profile">
+                    <button id="userProfileBtn" class="profile-btn">
+                        <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIyMCIgY3k9IjIwIiByPSIyMCIgZmlsbD0iIzM0OThkYiIvPjx0ZXh0IHg9IjIwIiB5PSIyNSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0id2hpdGUiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI2MDAiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiI+VTwvdGV4dD48c3ZnPjwvc3ZnPg==" alt="User Avatar">
+                    </button>
+                    <div class="profile-dropdown">
+                        <ul>
+                            <li><a href="account.html"><i class="fas fa-user"></i> Account Settings</a></li>
+                            <li><a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </header>
+        <!-- Fleet Page Content -->
+        <section class="content" id="fleetContent">
+            <div class="staff-management-content">
+                <div class="page-header">
+                    <div class="header-top-row">
+                        <div class="header-left">
+                            <h1 class="page-title">
+                                <i class="fas fa-truck"></i>
+                                Fleet / Vehicles
+                            </h1>
+                        </div>
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table id="vehicleTable" class="staff-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Plate Number</th>
+                                <th>Type</th>
+                                <th>Model</th>
+                                <th>Status</th>
+                                <th>Department</th>
+                                <th>Site</th>
+                                <th>Fuel Type</th>
+                                <th>Securing Status</th>
+                                <th>Tank</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="vehicleTableBody"></tbody>
+                    </table>
+                    <div id="vehicleEmptyState" class="empty-state d-none" style="text-align:center; padding:2rem; display:none;">
+                        <i class="fas fa-truck" style="font-size:2rem; color:#6c757d;"></i>
+                        <h3 style="margin:.75rem 0 .25rem;">No Vehicles Found</h3>
+                        <p style="margin:0 0 1rem; color:#6c757d; font-size:.85rem;">Add a vehicle to start building your fleet.</p>
+                        <i class="fas fa-plus" title="Add Vehicle" style="cursor:pointer; font-size:1.5rem; color:#6c757d;" onclick="openAddVehicleModal()"></i>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+<button class="fab" id="addVehicleFab" aria-label="Add Vehicle" title="Add Vehicle">+</button>
+
+<!-- Vehicle Modal (created dynamically to mirror staff pattern) -->
+<script>
+// Firebase config reused
+const firebaseConfig = { apiKey: "AIzaSyCUTmTn0rRBb0M-UkQJxnUMrWqXYU_BgIc", authDomain: "users-8be65.firebaseapp.com", databaseURL: "https://users-8be65-default-rtdb.firebaseio.com", projectId: "users-8be65", storageBucket: "users-8be65.firebasestorage.app", messagingSenderId: "909025468149", appId: "1:909025468149:web:fb4e7c4a8b4bd6d1076e4d", measurementId: "G-XHFMRCJQEZ" };
+function initializeFirebase(){ if(!window.firebase || !window.firebase.apps || window.firebase.apps.length===0){ window.firebase.initializeApp(firebaseConfig);} return window.firebase; }
+initializeFirebase();
+
+// Initialize Firebase Storage
+const storage = firebase.storage();
+const storageRef = storage.ref();
+
+// Extended AuthManager (subset from staff.html with branding + logout + permissions)
+class AuthManager {
+    constructor(){ this.firebase = initializeFirebase(); this.currentUser = this.getCurrentUser(); this.db = this.firebase.database(); this.currentCompany=null; if(!this.currentUser){ console.warn('Fleet Auth: no user, guest mode (redirect disabled)'); this.currentUser={ uid:'guest', email:'guest@example.com'}; } this.initializeAuth(); }
+  getCurrentUser(){ try { return JSON.parse(localStorage.getItem('currentUser')||'null'); } catch(e){ return null; } }
+  async initializeAuth(){ 
+    await this.loadUserCompany(); 
+    await this.updateUIForAuthenticatedUser(); 
+    this.setupProfileDropdown(); 
+    
+    // Initialize menu visibility system using new feature-based authorization
+    console.log('🎯 Initializing menu visibility system...');
+    try {
+        // Wait a moment for authentication and company context to be fully established
+        setTimeout(async () => {
+            await updateMenuWithFeatureAuthorization();
+            console.log('✅ Menu visibility system initialized');
+        }, 500);
+    } catch (menuError) {
+        console.warn('⚠️ Could not initialize menu visibility:', menuError);
+        // Fallback to basic menu
+        setTimeout(() => {
+            showBasicMenu();
+        }, 1000);
+    }
+  }
+  setupProfileDropdown(){ const userProfileBtn = document.getElementById('userProfileBtn'); const profileDropdown = document.querySelector('.profile-dropdown'); if (userProfileBtn && profileDropdown) { userProfileBtn.addEventListener('click', (e) => { e.stopPropagation(); profileDropdown.classList.toggle('show'); }); document.addEventListener('click', (e) => { if (!userProfileBtn.contains(e.target)) { profileDropdown.classList.remove('show'); } }); } }
+  resetMenuVisibility(){ document.querySelectorAll('[data-feature]').forEach(i=>i.classList.remove('menu-visible')); document.querySelectorAll('.menu-dropdown').forEach(d=>d.classList.remove('menu-visible')); }
+  async updateMenuVisibility(){ if(!this.currentUser){ this.resetMenuVisibility(); return;} try { const {companyId, role} = this.currentUser; if(!companyId||!role){ this.resetMenuVisibility(); return;} const snap = await this.db.ref(`companies/${companyId}/roles/${role}/permissions`).once('value'); const permissions = snap.val()||{}; this.resetMenuVisibility(); document.querySelectorAll('[data-feature]').forEach(item=>{ const feature=item.getAttribute('data-feature'); if(permissions[feature] && (permissions[feature].view===true || permissions[feature]===true)){ item.classList.add('menu-visible'); }}); document.querySelectorAll('.menu-dropdown').forEach(drop=>{ if(drop.querySelectorAll('.submenu li.menu-visible').length>0){ drop.classList.add('menu-visible'); }}); } catch(err){ console.error('Permission load error',err); this.resetMenuVisibility(); } }
+  async loadUserCompany(){ if(!this.currentUser) return; try { const companiesSnap = await this.db.ref('companies').once('value'); if(!companiesSnap.exists()) return; const companies = companiesSnap.val(); for(const [cid, company] of Object.entries(companies)){ if(company.status!=='active') continue; if(company.users){ for(const [uid, u] of Object.entries(company.users)){ if(u.authUid===this.currentUser.uid || uid===this.currentUser.uid){ this.currentUser.companyId = cid; this.currentCompany = company; localStorage.setItem('currentUser', JSON.stringify(this.currentUser)); this.applyBranding(); this.loadDynamicLists(); return; } } } } } catch(e){ console.error('Company load error',e); } }
+  applyBranding(){ if(!this.currentCompany) return; const logoEl=document.getElementById('headerCompanyLogo'); const nameEl=document.getElementById('headerCompanyName'); if(nameEl) nameEl.textContent=this.currentCompany.companyName||''; const logoUrl=this.currentCompany.logo||this.currentCompany.logoUrl; if(logoEl){ if(logoUrl){ logoEl.src=logoUrl; logoEl.style.display='block'; } else { logoEl.style.display='none'; } } if(this.currentCompany.branding){ const b=this.currentCompany.branding; const root=document.documentElement; if(b.primaryColor) root.style.setProperty('--primary-color', b.primaryColor); if(b.secondaryColor) root.style.setProperty('--secondary-color', b.secondaryColor); } }
+  async loadDynamicLists(){ 
+    if(!this.currentCompany) return; 
+    const cid = this.currentUser.companyId; 
+    try { 
+        const deptSnap = await this.db.ref(`companies/${cid}/departments`).once('value'); 
+        if(deptSnap.exists()) departmentOptions = Object.values(deptSnap.val()).map(d=>d.name||d).filter(Boolean); 
+        const siteSnap = await this.db.ref(`companies/${cid}/sites`).once('value'); 
+        if(siteSnap.exists()) siteOptions = Object.values(siteSnap.val()).map(s=>s.name||s).filter(Boolean); 
+        populateVehicleSelects(); 
+        
+        // Initialize vehicle data loading
+        await initializeVehicleData();
+        
+    } catch(e){ 
+        console.warn('Dynamic list load failed', e); 
+    } 
+  }
+  getUserDisplayName(){ if(!this.currentUser) return 'User'; const potential=[this.currentUser.displayName,this.currentUser.fullName,this.currentUser.name,this.currentUser.firstName && this.currentUser.lastName ? `${this.currentUser.firstName} ${this.currentUser.lastName}`:null]; const clean=n=> n && typeof n==='string' ? n.trim():''; for(const n of potential){ const c=clean(n); if(c) return c; } if(this.currentUser.email){ const userPart=this.currentUser.email.split('@')[0]; const c=clean(userPart); if(c) return c; } return 'User'; }
+  getUserInitials(){ const name=this.getUserDisplayName(); if(!name || name==='User') return 'U'; const words=name.split(' ').filter(w=>w.length>0); if(words.length===1) return words[0].substring(0,2).toUpperCase(); return words.slice(0,2).map(w=>w[0]).join('').toUpperCase(); }
+  getUserEmail(){ return this.currentUser?.email || ''; }
+  generateInitialsAvatar(name,img){ if(!img||!name) return; const initials=this.getUserInitials(); const colors=['#3498db','#e74c3c','#2ecc71','#f39c12','#9b59b6','#1abc9c']; const bg=colors[name.length % colors.length]; const svg=`<svg width="40" height="40" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="20" fill="${bg}"/><text x="20" y="25" text-anchor="middle" fill="#fff" font-size="14" font-weight="600" font-family="Arial, sans-serif">${initials}</text></svg>`; img.src='data:image/svg+xml;base64,'+btoa(svg); img.alt=name+' Avatar'; }
+  async getUserAvatarUrl(){ if(!this.currentUser) return null; try { const storage=this.firebase.storage(); const path=`avatars/${this.currentUser.uid}/profile.jpg`; const url= await storage.ref(path).getDownloadURL(); return url; } catch(e){ return null; } }
+  async updateUIForAuthenticatedUser(){ const profileBtn=document.querySelector('.profile-btn'); const profileImg=profileBtn ? profileBtn.querySelector('img'):null; const profileDropdown=document.querySelector('.profile-dropdown ul'); if(!profileBtn||!profileDropdown||!this.currentUser) return; const initials = this.getUserInitials(); const displayName = this.getUserDisplayName(); const email = this.getUserEmail(); const avatarUrl = await this.getUserAvatarUrl(); if(profileImg){ if(avatarUrl){ profileImg.src=avatarUrl; profileImg.alt=displayName+' Avatar'; } else { this.generateInitialsAvatar(displayName, profileImg); } } let dropdownAvatarHtml; if (avatarUrl) { dropdownAvatarHtml = `<img src="${avatarUrl}" alt="${displayName} Avatar" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover;">`; } else { dropdownAvatarHtml = `<div style="width: 32px; height: 32px; border-radius: 50%; background: #3498db; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 12px;">${initials}</div>`; } const userInfoHtml = `<li style="border-bottom: 1px solid #eee; padding: 12px 16px; background: #f8f9fa;"><div style="display: flex; align-items: center; gap: 12px;">${dropdownAvatarHtml}<div><div style="font-weight: 600; color: #333; font-size: 14px; margin-bottom: 2px;">${displayName}</div><div style="color: #666; font-size: 12px;">${email}</div></div></div></li><li><a href="account.html"><i class="fas fa-user"></i> Account Settings</a></li><li><a href="#" id="logoutLink"><i class="fas fa-sign-out-alt"></i> Logout</a></li>`; profileDropdown.innerHTML = userInfoHtml; const logoutBtn = profileDropdown.querySelector('#logoutLink'); if (logoutBtn) { logoutBtn.addEventListener('click', (e) => { e.preventDefault(); this.logout(); }); } }
+  async logout(){ try { await this.firebase.auth().signOut(); } catch(e){ console.warn('Signout issue',e); } localStorage.removeItem('currentUser'); window.location.href='index.html'; }
+}
+window.authManager = new AuthManager();
+
+// Sidebar toggle
+const sidebarToggle=document.getElementById('sidebarToggle'); const sidebar=document.getElementById('sidebarMenu'); const mainContent=document.getElementById('mainContent'); sidebarToggle.addEventListener('click',()=>{ sidebar.classList.toggle('collapsed'); mainContent.classList.toggle('sidebar-collapsed'); document.querySelector('.top-nav').classList.toggle('sidebar-collapsed');});
+
+// Departments / Sites placeholder (overridden when dynamic lists load)
+let departmentOptions = ["Operations","Logistics","Maintenance","HSE"]; // fallback
+let siteOptions = ["Site A","Site B","Site C"]; // fallback
+
+function openAddVehicleModal(){ showAddVehicleModal(); }
+
+function showAddVehicleModal(){ 
+    let modal=document.querySelector('#addVehicleModal'); 
+    if(!modal){ 
+        modal=createAddVehicleModal(); 
+    } 
+    modal.classList.add('show'); 
+    setTimeout(()=>{ 
+        const first=modal.querySelector('input,select,button'); 
+        if(first) first.focus(); 
+    },50); 
+    trapFocus(modal); 
+}
+
+function createAddVehicleModal(){ 
+    const modal=document.createElement('div'); 
+    modal.id='addVehicleModal'; 
+    modal.className='modal'; 
+    modal.innerHTML = `
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="vehicleModalTitle">
+            <div class="modal-header">
+                <h5 id="vehicleModalTitle">Add Vehicle</h5>
+                <button class="close-btn" type="button" aria-label="Close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="addVehicleForm" novalidate>
+                    <!-- Row 1: Plate Number, Type, Mark, and Model -->
+                    <div class="form-row-4">
+                        <div class="form-group">
+                            <label for="plateNumber">Plate Number *</label>
+                            <input type="text" id="plateNumber" required>
+                            <div class="error" data-error-for="plateNumber">Required</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="vehicleType">Type *</label>
+                            <select id="vehicleType" required>
+                                <option value="">Select Vehicle Type</option>
+                                <!-- Heavy Mining Equipment -->
+                                <option value="Haul Truck">Haul Truck</option>
+                                <option value="Dump Truck">Dump Truck</option>
+                                <option value="Articulated Dump Truck">Articulated Dump Truck</option>
+                                <option value="Off-Highway Truck">Off-Highway Truck</option>
+                                <option value="Water Truck">Water Truck</option>
+                                <option value="Fuel Truck">Fuel Truck</option>
+                                <option value="Service Truck">Service Truck</option>
+                                <!-- Excavation Equipment -->
+                                <option value="Excavator">Excavator</option>
+                                <option value="Hydraulic Excavator">Hydraulic Excavator</option>
+                                <option value="Mining Excavator">Mining Excavator</option>
+                                <option value="Backhoe">Backhoe</option>
+                                <option value="Shovel">Shovel</option>
+                                <option value="Electric Shovel">Electric Shovel</option>
+                                <!-- Loading Equipment -->
+                                <option value="Wheel Loader">Wheel Loader</option>
+                                <option value="Front-End Loader">Front-End Loader</option>
+                                <option value="Payloader">Payloader</option>
+                                <option value="Skid Steer">Skid Steer</option>
+                                <!-- Earthmoving Equipment -->
+                                <option value="Bulldozer">Bulldozer</option>
+                                <option value="Dozer">Dozer</option>
+                                <option value="Motor Grader">Motor Grader</option>
+                                <option value="Scraper">Scraper</option>
+                                <option value="Compactor">Compactor</option>
+                                <!-- Drilling Equipment -->
+                                <option value="Drill Rig">Drill Rig</option>
+                                <option value="Blast Hole Drill">Blast Hole Drill</option>
+                                <option value="Rotary Drill">Rotary Drill</option>
+                                <option value="DTH Drill">DTH Drill</option>
+                                <!-- Underground Equipment -->
+                                <option value="Locomotive">Locomotive</option>
+                                <option value="Underground Truck">Underground Truck</option>
+                                <option value="Load-Haul-Dump (LHD)">Load-Haul-Dump (LHD)</option>
+                                <option value="Scoop Tram">Scoop Tram</option>
+                                <option value="Jumbo">Jumbo</option>
+                                <option value="Bolter">Bolter</option>
+                                <!-- Support Vehicles -->
+                                <option value="Pickup Truck">Pickup Truck</option>
+                                <option value="Utility Vehicle">Utility Vehicle</option>
+                                <option value="Personnel Carrier">Personnel Carrier</option>
+                                <option value="Ambulance">Ambulance</option>
+                                <option value="Fire Truck">Fire Truck</option>
+                                <option value="Crane">Crane</option>
+                                <option value="Mobile Crane">Mobile Crane</option>
+                                <option value="Forklift">Forklift</option>
+                                <option value="Generator Truck">Generator Truck</option>
+                                <option value="Workshop Truck">Workshop Truck</option>
+                                <option value="Tire Handler">Tire Handler</option>
+                                <!-- Specialized Mining Equipment -->
+                                <option value="Conveyor">Conveyor</option>
+                                <option value="Crusher">Crusher</option>
+                                <option value="Screening Plant">Screening Plant</option>
+                                <option value="Wash Plant">Wash Plant</option>
+                                <option value="Highwall Miner">Highwall Miner</option>
+                                <!-- Other -->
+                                <option value="Bus">Bus</option>
+                                <option value="Van">Van</option>
+                                <option value="ATV/UTV">ATV/UTV</option>
+                                <option value="Other">Other</option>
+                            </select>
+                            <div class="error" data-error-for="vehicleType">Required</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="vehicleMake">Mark *</label>
+                            <select id="vehicleMake" required>
+                                <option value="">Select Vehicle Mark</option>
+                                <!-- Heavy Equipment & Mining Manufacturers -->
+                                <option value="Caterpillar">Caterpillar</option>
+                                <option value="Komatsu">Komatsu</option>
+                                <option value="Liebherr">Liebherr</option>
+                                <option value="Hitachi">Hitachi</option>
+                                <option value="Volvo">Volvo</option>
+                                <option value="John Deere">John Deere</option>
+                                <option value="Case">Case</option>
+                                <option value="New Holland">New Holland</option>
+                                <option value="JCB">JCB</option>
+                                <option value="Bobcat">Bobcat</option>
+                                <option value="Doosan">Doosan</option>
+                                <option value="Hyundai">Hyundai</option>
+                                <option value="Kobelco">Kobelco</option>
+                                <option value="Kubota">Kubota</option>
+                                <option value="Terex">Terex</option>
+                                <option value="Atlas Copco">Atlas Copco</option>
+                                <option value="Sandvik">Sandvik</option>
+                                <option value="Epiroc">Epiroc</option>
+                                <option value="Joy Global">Joy Global</option>
+                                <option value="P&H Mining">P&H Mining</option>
+                                <option value="Bucyrus">Bucyrus</option>
+                                <option value="Wirtgen">Wirtgen</option>
+                                <option value="Bomag">Bomag</option>
+                                <option value="Hamm">Hamm</option>
+                                <option value="Dynapac">Dynapac</option>
+                                <!-- Commercial Truck Manufacturers -->
+                                <option value="Mack">Mack</option>
+                                <option value="Peterbilt">Peterbilt</option>
+                                <option value="Kenworth">Kenworth</option>
+                                <option value="Freightliner">Freightliner</option>
+                                <option value="International">International</option>
+                                <option value="Western Star">Western Star</option>
+                                <option value="Volvo Trucks">Volvo Trucks</option>
+                                <option value="Scania">Scania</option>
+                                <option value="MAN">MAN</option>
+                                <option value="Mercedes-Benz">Mercedes-Benz</option>
+                                <option value="Iveco">Iveco</option>
+                                <option value="DAF">DAF</option>
+                                <option value="Renault">Renault</option>
+                                <option value="Isuzu">Isuzu</option>
+                                <option value="Hino">Hino</option>
+                                <option value="UD Trucks">UD Trucks</option>
+                                <!-- Automotive Manufacturers -->
+                                <option value="Toyota">Toyota</option>
+                                <option value="Ford">Ford</option>
+                                <option value="Chevrolet">Chevrolet</option>
+                                <option value="GMC">GMC</option>
+                                <option value="Dodge">Dodge</option>
+                                <option value="Ram">Ram</option>
+                                <option value="Nissan">Nissan</option>
+                                <option value="Honda">Honda</option>
+                                <option value="Mitsubishi">Mitsubishi</option>
+                                <option value="Mazda">Mazda</option>
+                                <option value="Subaru">Subaru</option>
+                                <option value="Jeep">Jeep</option>
+                                <option value="Land Rover">Land Rover</option>
+                                <option value="BMW">BMW</option>
+                                <option value="Audi">Audi</option>
+                                <option value="Volkswagen">Volkswagen</option>
+                                <!-- Specialty Mining Equipment -->
+                                <option value="Bell Equipment">Bell Equipment</option>
+                                <option value="Komatsu Mining">Komatsu Mining</option>
+                                <option value="Caterpillar Mining">Caterpillar Mining</option>
+                                <option value="Liebherr Mining">Liebherr Mining</option>
+                                <option value="Hitachi Mining">Hitachi Mining</option>
+                                <option value="SANY">SANY</option>
+                                <option value="XCMG">XCMG</option>
+                                <option value="LiuGong">LiuGong</option>
+                                <option value="Lonking">Lonking</option>
+                                <option value="SDLG">SDLG</option>
+                                <!-- Railway/Locomotive -->
+                                <option value="GE Transportation">GE Transportation</option>
+                                <option value="EMD">EMD</option>
+                                <option value="Wabtec">Wabtec</option>
+                                <option value="Siemens">Siemens</option>
+                                <option value="Alstom">Alstom</option>
+                                <option value="Bombardier">Bombardier</option>
+                                <!-- Other/Custom -->
+                                <option value="Other">Other</option>
+                                <option value="Custom Built">Custom Built</option>
+                                <option value="Unknown">Unknown</option>
+                            </select>
+                            <div class="error" data-error-for="vehicleMake">Required</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="vehicleModel">Model *</label>
+                            <select id="vehicleModel" required>
+                                <option value="">Select Mark first</option>
+                            </select>
+                            <div class="error" data-error-for="vehicleModel">Required</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="vehicleStatus">Status *</label>
+                            <select id="vehicleStatus" required>
+                                <option value="">Select</option>
+                                <option>Active</option>
+                                <option>In Maintenance</option>
+                                <option>Inactive</option>
+                            </select>
+                            <div class="error" data-error-for="vehicleStatus">Required</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Row 2: Department, Site, Fuel Type, Securing Status, and Tank Capacity -->
+                    <div class="form-row-5">
+                        <div class="form-group">
+                            <label for="assignmentDept">Department *</label>
+                            <select id="assignmentDept" required></select>
+                            <div class="error" data-error-for="assignmentDept">Required</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="siteAssignment">Site *</label>
+                            <select id="siteAssignment" required></select>
+                            <div class="error" data-error-for="siteAssignment">Required</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="fuelType">Fuel Type *</label>
+                            <select id="fuelType" required>
+                                <option value="">Select</option>
+                                <option>Diesel</option>
+                                <option>Gasoline</option>
+                                <option>Jet A-1</option>
+                                <option>HFO</option>
+                            </select>
+                            <div class="error" data-error-for="fuelType">Required</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="securingStatus">Securing Status *</label>
+                            <select id="securingStatus" required>
+                                <option value="">Select</option>
+                                <option>Secured</option>
+                                <option>Unsecured</option>
+                                <option>Unknown</option>
+                            </select>
+                            <div class="error" data-error-for="securingStatus">Required</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="tankCapacity">Tank *</label>
+                            <input type="number" id="tankCapacity" min="0" step="1" required>
+                            <div class="error" data-error-for="tankCapacity">Integer >= 0</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Row 3: VIN, Year, Mileage, Average Consumption, and Assigned Driver -->
+                    <div class="form-row-5">
+                        <div class="form-group">
+                            <label for="vinNumber">VIN Number</label>
+                            <input type="text" id="vinNumber" maxlength="17" placeholder="17-character VIN">
+                            <div class="error" data-error-for="vinNumber">Invalid VIN format</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="vehicleYear">Year *</label>
+                            <input type="number" id="vehicleYear" min="1900" max="2030" required>
+                            <div class="error" data-error-for="vehicleYear">Valid year required</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="currentMileage">Current Mileage (km)</label>
+                            <input type="number" id="currentMileage" min="0" step="1" placeholder="Current odometer reading">
+                            <div class="error" data-error-for="currentMileage">Must be positive number</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="engineSize">Average Consumption</label>
+                            <select id="engineSize" required>
+                                <option value="">Select consumption unit</option>
+                                <option value="L/100Km">L/100Km</option>
+                                <option value="L/H">L/H</option>
+                            </select>
+                            <div class="error" data-error-for="engineSize">Please select consumption unit</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="averageValue">Average</label>
+                            <input type="number" id="averageValue" min="0" step="0.1" placeholder="e.g., 8.5">
+                            <div class="error" data-error-for="averageValue">Must be positive number</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Row 4: Insurance, Registration, Asset Value, Attachment, and Assigned Driver -->
+                    <div class="form-row-5">
+                        <div class="form-group">
+                            <label for="insuranceExpiry">Insurance Expiry</label>
+                            <input type="date" id="insuranceExpiry">
+                            <div class="error" data-error-for="insuranceExpiry">Invalid date</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="registrationExpiry">Registration Expiry</label>
+                            <input type="date" id="registrationExpiry">
+                            <div class="error" data-error-for="registrationExpiry">Invalid date</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="assetValue">Asset Value ($)</label>
+                            <input type="number" id="assetValue" min="0" step="0.01" placeholder="Current asset value">
+                            <div class="error" data-error-for="assetValue">Must be positive number</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="vehicleAttachment">Attachment</label>
+                            <input type="file" id="vehicleAttachment" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.gif">
+                            <div class="error" data-error-for="vehicleAttachment">Invalid file type</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="assignedDriver">Assigned Driver</label>
+                            <input type="text" id="assignedDriver" placeholder="Driver name">
+                            <div class="error" data-error-for="assignedDriver">Invalid driver name</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Row 5: Notes (full width) -->
+                    <div class="form-group">
+                        <label for="vehicleNotes">Notes</label>
+                        <textarea id="vehicleNotes" rows="3" placeholder="Additional notes about the vehicle..."></textarea>
+                        <div class="error" data-error-for="vehicleNotes">Notes too long</div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-action="cancel">Cancel</button>
+                <button type="submit" class="btn btn-primary" form="addVehicleForm">Save</button>
+            </div>
+        </div>
+    `; 
+    document.body.appendChild(modal); 
+    const closeBtn=modal.querySelector('.close-btn'); 
+    const cancelBtn=modal.querySelector('[data-action="cancel"]'); 
+    const form=modal.querySelector('#addVehicleForm'); 
+    closeBtn.addEventListener('click',()=>closeVehicleModal()); 
+    cancelBtn.addEventListener('click',()=>closeVehicleModal()); 
+    form.addEventListener('submit',e=>{ e.preventDefault(); handleVehicleSubmit(form); }); 
+    populateVehicleSelects(); 
+    populateModelsByMark();
+    return modal; 
+}
+
+// Create Vehicle Details Modal
+function createVehicleDetailsModal() {
+    const modal = document.createElement('div');
+    modal.className = 'modal';
+    modal.id = 'vehicleDetailsModal';
+    modal.innerHTML = `
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5><i class="fas fa-car"></i> Vehicle Details</h5>
+                <button class="close-btn" onclick="closeVehicleDetailsModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="vehicleDetailsContent">
+                <!-- Dynamic content will be loaded here -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeVehicleDetailsModal()">Close</button>
+                <button type="button" class="btn btn-primary" onclick="exportVehicleToPDF()" id="exportPDFBtn">
+                    <i class="fas fa-file-pdf"></i> Export PDF
+                </button>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(modal);
+    return modal;
+}
+
+function populateVehicleSelects(){ const deptSel=document.getElementById('assignmentDept'); const siteSel=document.getElementById('siteAssignment'); if(deptSel){ deptSel.innerHTML='<option value="">Select</option>'+departmentOptions.map(d=>`<option>${d}</option>`).join(''); } if(siteSel){ siteSel.innerHTML='<option value="">Select</option>'+siteOptions.map(s=>`<option>${s}</option>`).join(''); } }
+
+// Vehicle models mapping by manufacturer
+const vehicleModels = {
+    "Caterpillar": ["777F", "789C", "793F", "797F", "MT4400D", "MT5300D", "336", "349", "374", "390", "6020B", "7495", "980M", "988K", "993K", "994K", "D6", "D8", "D9", "D10", "D11", "16M", "24M", "777G", "785C", "789D", "793D", "797B", "830M", "836K", "844K", "854K", "966M", "972M", "980K", "988H"],
+    "Komatsu": ["930E", "960E", "980E", "HD785", "HD1500", "HD605", "PC1250", "PC2000", "PC3000", "PC4000", "PC5500", "PC8000", "WA380", "WA470", "WA500", "WA600", "WA700", "WA800", "WA900", "D155", "D275", "D375", "D475", "D575", "D655", "D85", "D155A", "GD655", "GD825"],
+    "Liebherr": ["T236", "T264", "T274", "T282B", "T284", "R9150", "R9200", "R9250", "R9350", "R9400", "R9800", "L550", "L566", "L580", "L586", "PR734", "PR744", "PR754", "PR764", "PR776"],
+    "Hitachi": ["EH1100", "EH1700", "EH3500", "EH4000", "EH5000", "EX1200", "EX2500", "EX3600", "EX5500", "EX8000", "ZW220", "ZW310", "ZW370", "ZW550", "ZW370-6"],
+    "Volvo": ["A25G", "A30G", "A35G", "A40G", "A45G", "A60H", "R100E", "R70D", "EC380E", "EC480E", "EC750E", "EC950E", "L120H", "L150H", "L180H", "L220H", "L260H", "G940", "G946", "G960", "G970", "G990"],
+    "John Deere": ["310SL", "315SL", "350G", "370E", "410E", "460E", "550K", "650K", "750K", "850K", "950K", "1050K", "624K", "644K", "724K", "744K", "824K", "844K", "872G", "970G"],
+    "Toyota": ["Hilux", "Land Cruiser", "Hiace", "Coaster", "Dyna", "Prado", "4Runner", "Tacoma", "Tundra", "Sequoia", "Sienna", "Camry", "Corolla", "RAV4", "Highlander"],
+    "Ford": ["F-150", "F-250", "F-350", "F-450", "F-550", "Ranger", "Transit", "E-Series", "Explorer", "Expedition", "Escape", "Edge", "Bronco", "Mustang", "Focus"],
+    "Chevrolet": ["Silverado 1500", "Silverado 2500", "Silverado 3500", "Colorado", "Express", "Suburban", "Tahoe", "Traverse", "Equinox", "Malibu", "Cruze", "Camaro"],
+    "Mack": ["Granite", "TerraPro", "LR", "LEU", "MRU", "Anthem", "Pinnacle", "Titan", "Trident", "MP7", "MP8", "MP10"],
+    "Peterbilt": ["367", "378", "379", "386", "387", "388", "389", "520", "567", "579", "320", "330", "337", "348"],
+    "Kenworth": ["T680", "T880", "W900", "T370", "T470", "T800", "C500", "T408SAR", "T909", "T610", "T659"],
+    "Freightliner": ["Cascadia", "Century Class", "Columbia", "Coronado", "Argosy", "FLD120", "M2 106", "114SD", "Condor"],
+    "Mercedes-Benz": ["Actros", "Arocs", "Atego", "Axor", "Econic", "Sprinter", "Vito", "Metris", "G-Class", "Unimog"],
+    "Scania": ["R-Series", "S-Series", "P-Series", "G-Series", "L-Series", "XT-Series", "R730", "R770", "S730", "S770"],
+    "Volvo Trucks": ["FH", "FM", "FMX", "FL", "FE", "VNL", "VNR", "VHD", "VAH", "VNX"],
+    "Isuzu": ["D-Max", "MU-X", "NPR", "NQR", "FRR", "FVR", "GXR", "CXZ", "EXR", "FXR"],
+    "Hino": ["300 Series", "500 Series", "700 Series", "Dutro", "Ranger", "Profia"],
+    "International": ["HX Series", "LT Series", "RH Series", "HV Series", "CV Series", "MV Series", "DuraStar", "WorkStar", "TranStar"],
+    "Western Star": ["4700", "4800", "4900", "5700", "6900"],
+    "Bobcat": ["S70", "S450", "S510", "S530", "S550", "S570", "S590", "S630", "S650", "S740", "S750", "S770", "S850", "T450", "T550", "T590", "T630", "T650", "T740", "T770", "T870"],
+    "JCB": ["3CX", "4CX", "5CX", "JS130", "JS160", "JS200", "JS220", "JS330", "435S", "444", "456", "467", "531-70", "540-140", "540-170", "541-70"],
+    "Case": ["580N", "590SN", "695SN", "770EX", "870", "970", "1070", "1170", "CX130D", "CX160D", "CX210D", "CX245D", "CX290D", "CX350D", "CX470D", "CX490D"],
+    "New Holland": ["B90B", "B95B", "B110B", "B115B", "E145", "E175", "E215", "E245", "E305", "C227", "C232", "C238", "L213", "L216", "L218", "L220", "L223", "L225", "L230"],
+    "Hyundai": ["R140LC", "R160LC", "R180LC", "R210LC", "R260LC", "R300LC", "R380LC", "R450LC", "R520LC", "HL730", "HL740", "HL757", "HL760", "HL770", "HL780"],
+    "Doosan": ["DX140", "DX160", "DX180", "DX190", "DX225", "DX255", "DX300", "DX340", "DX380", "DX420", "DX480", "DX520", "DL200", "DL220", "DL250", "DL300", "DL420", "DL450"],
+    "Atlas Copco": ["Boomer E1", "Boomer E2", "Boomer M2", "Boomer S1", "Boomer S2", "Boomer XE3", "Rocket Boomer", "Simba M4", "Simba M6", "Simba W6", "Simba W7"],
+    "Sandvik": ["DD320", "DD421", "DD422", "DL330", "DL431", "DL432", "LH209", "LH307", "LH410", "LH514", "LH517", "LH621", "TH320", "TH430", "TH540", "TH545", "TH663"],
+    "Epiroc": ["Boomer E1", "Boomer E2", "Boomer M2", "Boomer S1", "Boomer S2", "Boomer XE3", "Minetruck MT42", "Minetruck MT65", "Scooptram ST14", "Scooptram ST18"],
+    "SANY": ["SY75C", "SY135C", "SY215C", "SY235C", "SY335C", "SY365C", "SY385H", "SY465H", "SY485H", "SY500H", "SY750H", "SY850H"],
+    "XCMG": ["XE75DA", "XE135B", "XE200DA", "XE215DA", "XE270DK", "XE335DK", "XE370DK", "XE490DK", "XE700DK", "XE950E", "LW300KN", "LW500KN", "LW600KN"],
+    "Bell Equipment": ["B20E", "B25E", "B30E", "B35E", "B40E", "B45E", "B50E", "L1206E", "L1306E", "L1406E", "L1506E", "L1806E", "L2106E"],
+    "Terex": ["TA250", "TA300", "TA400", "TR35", "TR40", "TR45", "TR50", "TR60", "TR100", "RH120", "RH170", "RH200", "RH340", "RH400"],
+    "Wirtgen": ["W35DC", "W50DC", "W100H", "W120H", "W150", "W200H", "W210", "2100DC", "2200SM", "3800CR"],
+    "Other": ["Custom Model", "Unknown Model", "Prototype", "Modified", "Legacy Model"]
+};
+
+// Function to populate model dropdown based on selected mark
+function populateModelsByMark() {
+    const markSelect = document.getElementById('vehicleMake');
+    const modelSelect = document.getElementById('vehicleModel');
+    
+    if (!markSelect || !modelSelect) return;
+    
+    markSelect.addEventListener('change', function() {
+        const selectedMark = this.value;
+        
+        // Clear existing options
+        modelSelect.innerHTML = '';
+        
+        if (!selectedMark) {
+            modelSelect.innerHTML = '<option value="">Select Mark first</option>';
+            modelSelect.disabled = true;
+            return;
+        }
+        
+        // Enable model dropdown
+        modelSelect.disabled = false;
+        
+        // Add default option
+        modelSelect.innerHTML = '<option value="">Select Model</option>';
+        
+        // Get models for selected mark
+        const models = vehicleModels[selectedMark] || [];
+        
+        if (models.length === 0) {
+            modelSelect.innerHTML += '<option value="Other">Other/Custom Model</option>';
+        } else {
+            // Add all models for the selected mark
+            models.forEach(model => {
+                const option = document.createElement('option');
+                option.value = model;
+                option.textContent = model;
+                modelSelect.appendChild(option);
+            });
+            
+            // Add "Other" option at the end
+            modelSelect.innerHTML += '<option value="Other">Other/Custom Model</option>';
+        }
+    });
+}
+
+function updateModelsForMake(selectedMark) {
+    const modelSelect = document.getElementById('vehicleModel');
+    
+    if (!modelSelect || !selectedMark) return;
+    
+    // Clear existing options
+    modelSelect.innerHTML = '';
+    
+    // Enable model dropdown
+    modelSelect.disabled = false;
+    
+    // Add default option
+    modelSelect.innerHTML = '<option value="">Select Model</option>';
+    
+    // Get models for selected mark
+    const models = vehicleModels[selectedMark] || [];
+    
+    if (models.length === 0) {
+        modelSelect.innerHTML += '<option value="Other">Other/Custom Model</option>';
+    } else {
+        // Add all models for the selected mark
+        models.forEach(model => {
+            const option = document.createElement('option');
+            option.value = model;
+            option.textContent = model;
+            modelSelect.appendChild(option);
+        });
+        
+        // Add "Other" option at the end
+        modelSelect.innerHTML += '<option value="Other">Other/Custom Model</option>';
+    }
+}
+
+function closeVehicleModal(){ 
+    const modal=document.getElementById('addVehicleModal'); 
+    if(!modal) return; 
+    
+    // Reset edit mode attributes
+    modal.removeAttribute('data-edit-mode');
+    modal.removeAttribute('data-vehicle-id');
+    
+    // Reset modal title and button text
+    const modalTitle = modal.querySelector('.modal-header h5');
+    if (modalTitle) {
+        modalTitle.innerHTML = '<i class="fas fa-plus"></i> Add New Vehicle';
+    }
+    
+    const submitBtn = modal.querySelector('button[type="submit"]');
+    if (submitBtn) {
+        submitBtn.textContent = 'Save';
+    }
+    
+    modal.classList.remove('show'); 
+    document.getElementById('addVehicleFab').focus(); 
+}
+
+function validateField(field) {
+    const error = document.querySelector(`.error[data-error-for="${field.id}"]`);
+    let value = field.value.trim();
+    let valid = true;
+    
+    // Required field validation
+    if (field.required && !value) {
+        valid = false;
+    }
+    
+    // Field-specific validations
+    if (valid && value) {
+        switch (field.id) {
+            case 'tankCapacity':
+            case 'currentMileage':
+                const intNum = Number(value);
+                if (!Number.isInteger(intNum) || intNum < 0) valid = false;
+                break;
+                
+            case 'engineSize':
+                // Now a dropdown for consumption unit, just check if selected
+                if (!value || (value !== 'L/100Km' && value !== 'L/H')) valid = false;
+                break;
+                
+            case 'assetValue':
+                const floatNum = Number(value);
+                if (isNaN(floatNum) || floatNum < 0) valid = false;
+                break;
+                
+            case 'vehicleYear':
+                const year = Number(value);
+                const currentYear = new Date().getFullYear();
+                if (!Number.isInteger(year) || year < 1900 || year > currentYear + 10) valid = false;
+                break;
+                
+            case 'vinNumber':
+                if (value && !/^[A-HJ-NPR-Z0-9]{17}$/i.test(value)) valid = false;
+                break;
+                
+            case 'plateNumber':
+                if (valid) field.value = value.toUpperCase();
+                break;
+                
+            case 'vehicleMake':
+            case 'assignedDriver':
+                if (value && value.length < 2) valid = false;
+                break;
+                
+            case 'averageValue':
+                if (value && (isNaN(value) || parseFloat(value) <= 0)) valid = false;
+                break;
+                
+            case 'insuranceExpiry':
+            case 'registrationExpiry':
+                if (value && !isValidDate(value)) valid = false;
+                break;
+                
+            case 'vehicleAttachment':
+                if (value) {
+                    const allowedTypes = ['.pdf', '.doc', '.docx', '.jpg', '.jpeg', '.png', '.gif'];
+                    const fileExtension = value.toLowerCase().substring(value.lastIndexOf('.'));
+                    if (!allowedTypes.includes(fileExtension)) valid = false;
+                }
+                break;
+                
+            case 'vehicleNotes':
+                if (value && value.length > 500) valid = false;
+                break;
+        }
+    }
+    
+    // Update UI
+    if (!valid) {
+        field.classList.add('invalid');
+        if (error) error.style.display = 'block';
+    } else {
+        field.classList.remove('invalid');
+        if (error) error.style.display = 'none';
+    }
+    
+    return valid;
+}
+
+function isValidDate(dateString) {
+    const date = new Date(dateString);
+    return date instanceof Date && !isNaN(date);
+}
+
+function handleVehicleSubmit(form) {
+    // All field IDs including new standard fields
+    const requiredIds = ['plateNumber', 'vehicleType', 'vehicleModel', 'vehicleStatus', 'assignmentDept', 'siteAssignment', 'fuelType', 'securingStatus', 'tankCapacity', 'vehicleMake', 'vehicleYear'];
+    const optionalIds = ['vinNumber', 'currentMileage', 'engineSize', 'averageValue', 'assignedDriver', 'insuranceExpiry', 'registrationExpiry', 'assetValue', 'vehicleAttachment', 'vehicleNotes'];
+    
+    // Validate all fields
+    const allFields = [...requiredIds, ...optionalIds].map(id => form.querySelector('#' + id)).filter(Boolean);
+    const allValid = allFields.map(validateField).every(v => v);
+    
+    if (!allValid) {
+        showNotification('Please correct the highlighted errors before saving.', 'warning');
+        return;
+    }
+    
+    // Collect form data (excluding file input which is handled separately)
+    const vehicleData = {};
+    allFields.forEach(field => {
+        // Skip file input fields as they're handled separately in save functions
+        if (field.type === 'file') {
+            return;
+        }
+        
+        if (field.value.trim()) {
+            vehicleData[field.id] = field.value.trim();
+        }
+    });
+    
+    // Check if we're in edit mode
+    const modal = document.getElementById('addVehicleModal');
+    const isEditMode = modal && modal.getAttribute('data-edit-mode') === 'true';
+    const vehicleId = modal ? modal.getAttribute('data-vehicle-id') : null;
+    
+    if (isEditMode && vehicleId) {
+        // Update existing vehicle
+        updateVehicleInFirebase(vehicleData, vehicleId);
+    } else {
+        // Add new vehicle
+        addVehicleRow(vehicleData);
+    }
+}
+
+function addVehicleRow(data) {
+    // Save to Firebase first
+    saveVehicleToFirebase(data);
+}
+
+// Upload file to Firebase Storage
+async function uploadFileToFirebaseStorage(file, vehicleId, companyId) {
+    if (!file) return null;
+    
+    try {
+        console.log('📁 Uploading file to Firebase Storage:', file.name);
+        
+        // Create a unique file path: companies/companyId/vehicles/vehicleId/attachments/filename
+        const fileName = `${Date.now()}_${file.name}`;
+        const filePath = `companies/${companyId}/vehicles/${vehicleId}/attachments/${fileName}`;
+        const fileRef = storageRef.child(filePath);
+        
+        // Show upload progress
+        const uploadTask = fileRef.put(file);
+        
+        return new Promise((resolve, reject) => {
+            uploadTask.on('state_changed',
+                (snapshot) => {
+                    // Track upload progress
+                    const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+                    console.log(`📈 Upload progress: ${progress.toFixed(1)}%`);
+                    
+                    // Update UI with progress (you can add a progress bar here)
+                    showNotification(`Uploading: ${progress.toFixed(1)}%`, 'info');
+                },
+                (error) => {
+                    console.error('❌ Upload failed:', error);
+                    showNotification('File upload failed', 'error');
+                    reject(error);
+                },
+                async () => {
+                    // Upload completed successfully, get download URL
+                    try {
+                        const downloadURL = await uploadTask.snapshot.ref.getDownloadURL();
+                        console.log('✅ File uploaded successfully. Download URL:', downloadURL);
+                        
+                        // Store file metadata
+                        const fileMetadata = {
+                            name: file.name,
+                            size: file.size,
+                            type: file.type,
+                            uploadDate: new Date().toISOString(),
+                            downloadURL: downloadURL,
+                            storagePath: filePath
+                        };
+                        
+                        showNotification('File uploaded successfully', 'success');
+                        resolve(fileMetadata);
+                    } catch (error) {
+                        console.error('❌ Error getting download URL:', error);
+                        reject(error);
+                    }
+                }
+            );
+        });
+    } catch (error) {
+        console.error('❌ Error uploading file:', error);
+        showNotification('File upload failed', 'error');
+        throw error;
+    }
+}
+
+async function saveVehicleToFirebase(vehicleData) {
+    try {
+        if (!window.authManager || !window.authManager.currentUser || !window.authManager.currentUser.companyId) {
+            console.error('❌ No company context available for saving vehicle');
+            return;
+        }
+        
+        const companyId = window.authManager.currentUser.companyId;
+        const database = firebase.database();
+        
+        // Generate unique vehicle ID
+        const vehicleRef = database.ref(`companies/${companyId}/vehicles`).push();
+        const vehicleId = vehicleRef.key;
+        
+        // Handle file upload if there's an attachment
+        let attachmentMetadata = null;
+        const fileInput = document.getElementById('vehicleAttachment');
+        if (fileInput && fileInput.files && fileInput.files[0]) {
+            try {
+                console.log('📁 Processing attachment upload...');
+                attachmentMetadata = await uploadFileToFirebaseStorage(fileInput.files[0], vehicleId, companyId);
+            } catch (uploadError) {
+                console.error('❌ File upload failed:', uploadError);
+                showNotification('Vehicle saved but file upload failed', 'warning');
+            }
+        }
+        
+        // Prepare vehicle data with metadata
+        const vehicleRecord = {
+            ...vehicleData,
+            id: vehicleId,
+            createdAt: new Date().toISOString(),
+            createdBy: window.authManager.currentUser.uid,
+            updatedAt: new Date().toISOString(),
+            status: vehicleData.vehicleStatus || 'Active',
+            // Store attachment metadata instead of local path
+            vehicleAttachment: attachmentMetadata ? attachmentMetadata.downloadURL : null,
+            attachmentMetadata: attachmentMetadata
+        };
+        
+        // Save to Firebase
+        await vehicleRef.set(vehicleRecord);
+        
+        console.log('✅ Vehicle saved successfully:', vehicleId);
+        showNotification('Vehicle saved successfully', 'success');
+        
+        // Clear the form
+        clearVehicleForm();
+        
+        // Close modal
+        closeModal('addVehicleModal');
+        
+    } catch (error) {
+        console.error('❌ Error saving vehicle to Firebase:', error);
+        // Show user-friendly error message
+        showNotification('Error saving vehicle. Please try again.', 'error');
+    }
+}
+
+async function updateVehicleInFirebase(vehicleData, vehicleId) {
+    try {
+        if (!window.authManager || !window.authManager.currentUser || !window.authManager.currentUser.companyId) {
+            showNotification('Authentication required to update vehicle', 'error');
+            return;
+        }
+        
+        const companyId = window.authManager.currentUser.companyId;
+        const database = firebase.database();
+        const vehicleRef = database.ref(`companies/${companyId}/vehicles/${vehicleId}`);
+        
+        console.log('🔄 Updating vehicle in Firebase:', vehicleId);
+        
+        // Handle file upload if there's a new attachment
+        let attachmentMetadata = null;
+        const fileInput = document.getElementById('vehicleAttachment');
+        if (fileInput && fileInput.files && fileInput.files[0]) {
+            try {
+                console.log('📁 Processing new attachment upload...');
+                attachmentMetadata = await uploadFileToFirebaseStorage(fileInput.files[0], vehicleId, companyId);
+            } catch (uploadError) {
+                console.error('❌ File upload failed during update:', uploadError);
+                showNotification('Vehicle updated but file upload failed', 'warning');
+            }
+        }
+        
+        // Prepare updated vehicle data with metadata
+        const updatedVehicleData = {
+            ...vehicleData,
+            id: vehicleId,
+            updatedAt: new Date().toISOString(),
+            updatedBy: window.authManager.currentUser.uid,
+            status: vehicleData.vehicleStatus || 'Active'
+        };
+        
+        // Only update attachment if a new file was uploaded
+        if (attachmentMetadata) {
+            updatedVehicleData.vehicleAttachment = attachmentMetadata.downloadURL;
+            updatedVehicleData.attachmentMetadata = attachmentMetadata;
+        }
+        
+        // Update in Firebase (this will trigger real-time listeners)
+        await vehicleRef.update(updatedVehicleData);
+        
+        console.log('✅ Vehicle updated successfully:', vehicleId);
+        showNotification('Vehicle updated successfully', 'success');
+        
+        // Clear the form and close modal
+        clearVehicleForm();
+        closeModal('addVehicleModal');
+        
+    } catch (error) {
+        console.error('❌ Error updating vehicle in Firebase:', error);
+        showNotification('Error updating vehicle. Please try again.', 'error');
+    }
+}
+
+function clearVehicleForm() {
+    const form = document.getElementById('addVehicleForm');
+    if (form) {
+        form.reset();
+        
+        // Clear any error states
+        const errorElements = form.querySelectorAll('.error.show');
+        errorElements.forEach(error => {
+            error.classList.remove('show');
+        });
+        
+        // Remove any current attachment info
+        const attachmentInfos = form.querySelectorAll('.current-attachment-info');
+        attachmentInfos.forEach(info => info.remove());
+        
+        // Reset modal to add mode
+        const modal = document.getElementById('addVehicleModal');
+        if (modal) {
+            modal.removeAttribute('data-edit-mode');
+            modal.removeAttribute('data-vehicle-id');
+            
+            // Reset modal title
+            const modalTitle = modal.querySelector('.modal-header h5');
+            if (modalTitle) {
+                modalTitle.innerHTML = '<i class="fas fa-plus"></i> Add New Vehicle';
+            }
+            
+            // Reset submit button text
+            const submitBtn = modal.querySelector('button[type="submit"]');
+            if (submitBtn) {
+                submitBtn.textContent = 'Save Vehicle';
+            }
+        }
+        
+        // Repopulate dropdowns
+        populateVehicleSelects();
+    }
+}
+
+function closeModal(modalId) {
+    const modal = document.getElementById(modalId);
+    if (modal) {
+        modal.classList.remove('show');
+    }
+}
+
+function displayVehicleInTable(vehicleData, vehicleId) {
+    const tbody = document.getElementById('vehicleTableBody');
+    
+    // Check if vehicle already exists in table
+    const existingRow = tbody.querySelector(`tr[data-vehicle-id="${vehicleId}"]`);
+    if (existingRow) {
+        // Update existing row
+        updateVehicleRow(existingRow, vehicleData, vehicleId);
+        return;
+    }
+    
+    // Create new row
+    const row = document.createElement('tr');
+    const idx = tbody.children.length + 1;
+    
+    row.setAttribute('data-vehicle-id', vehicleId);
+    row.setAttribute('data-vehicle-info', JSON.stringify(vehicleData));
+    
+    // Use original table columns for compatibility
+    row.innerHTML = `
+        <td>${idx}</td>
+        <td>${vehicleData.plateNumber || ''}</td>
+        <td>${vehicleData.vehicleType || ''}</td>
+        <td>${vehicleData.vehicleModel || ''}</td>
+        <td>${vehicleData.vehicleStatus || vehicleData.status || ''}</td>
+        <td>${vehicleData.assignmentDept || ''}</td>
+        <td>${vehicleData.siteAssignment || ''}</td>
+        <td>${vehicleData.fuelType || ''}</td>
+        <td>${vehicleData.securingStatus || ''}</td>
+        <td>${vehicleData.tankCapacity || ''}</td>
+        <td class="actions-cell">
+            <div class="action-buttons">
+                <button class="btn-action btn-edit" onclick="editVehicleFromTable('${vehicleId}')" title="Edit Vehicle">
+                    <i class="fas fa-edit"></i>
+                </button>
+                <button class="btn-action btn-delete" onclick="deleteVehicle('${vehicleId}')" title="Delete Vehicle">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </div>
+        </td>
+    `;
+    
+    // Add click event listener for vehicle details
+    row.addEventListener('click', function(event) {
+        // Prevent row click when clicking on interactive elements
+        if (!event.target.closest('input') && 
+            !event.target.closest('.action-buttons') && 
+            !event.target.closest('button')) {
+            openVehicleDetailsModal(vehicleId);
+        }
+    });
+    
+    // Mark as having click listener and add styling
+    row.setAttribute('data-click-listener', 'true');
+    row.title = 'Click to view vehicle details';
+    row.style.cursor = 'pointer';
+    
+    tbody.appendChild(row);
+    updateEmptyState();
+}
+
+function updateVehicleRow(row, vehicleData, vehicleId) {
+    row.setAttribute('data-vehicle-info', JSON.stringify(vehicleData));
+    
+    const cells = row.querySelectorAll('td');
+    if (cells.length >= 11) {
+        cells[1].textContent = vehicleData.plateNumber || '';
+        cells[2].textContent = vehicleData.vehicleType || '';
+        cells[3].textContent = vehicleData.vehicleModel || '';
+        cells[4].textContent = vehicleData.vehicleStatus || vehicleData.status || '';
+        cells[5].textContent = vehicleData.assignmentDept || '';
+        cells[6].textContent = vehicleData.siteAssignment || '';
+        cells[7].textContent = vehicleData.fuelType || '';
+        cells[8].textContent = vehicleData.securingStatus || '';
+        cells[9].textContent = vehicleData.tankCapacity || '';
+        
+        // Update actions column if it doesn't exist
+        if (!cells[10].querySelector('.action-buttons')) {
+            cells[10].className = 'actions-cell';
+            cells[10].innerHTML = `
+                <div class="action-buttons">
+                    <button class="btn-action btn-edit" onclick="editVehicleFromTable('${vehicleId}')" title="Edit Vehicle">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="btn-action btn-view" onclick="openVehicleDetailsModal('${vehicleId}')" title="View Details">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                    <button class="btn-action btn-delete" onclick="deleteVehicle('${vehicleId}')" title="Delete Vehicle">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            `;
+        }
+    }
+    
+    // Ensure click event listener exists
+    if (!row.hasAttribute('data-click-listener')) {
+        row.addEventListener('click', function(event) {
+            if (!event.target.closest('input') && 
+                !event.target.closest('.action-buttons') && 
+                !event.target.closest('button')) {
+                openVehicleDetailsModal(vehicleId);
+            }
+        });
+        row.setAttribute('data-click-listener', 'true');
+        row.title = 'Click to view vehicle details';
+        row.style.cursor = 'pointer';
+    }
+}
+
+function updateEmptyState(){ 
+    const tbody=document.getElementById('vehicleTableBody'); 
+    const empty=document.getElementById('vehicleEmptyState'); 
+    if(!empty) return; 
+    if(tbody.rows.length===0){ 
+        empty.style.display='block'; 
+    } else { 
+        empty.style.display='none'; 
+    } 
+}
+
+// Real-time vehicle data loading and listening
+async function initializeVehicleData() {
+    try {
+        if (!window.authManager || !window.authManager.currentUser || !window.authManager.currentUser.companyId) {
+            console.log('⏳ Waiting for authentication...');
+            return;
+        }
+        
+        const companyId = window.authManager.currentUser.companyId;
+        const database = firebase.database();
+        const vehiclesRef = database.ref(`companies/${companyId}/vehicles`);
+        
+        console.log('🚗 Setting up real-time vehicle data for company:', companyId);
+        
+        // Listen for vehicle changes in real-time
+        vehiclesRef.on('child_added', (snapshot) => {
+            const vehicleData = snapshot.val();
+            const vehicleId = snapshot.key;
+            console.log('➕ Vehicle added:', vehicleId, vehicleData);
+            displayVehicleInTable(vehicleData, vehicleId);
+        });
+        
+        vehiclesRef.on('child_changed', (snapshot) => {
+            const vehicleData = snapshot.val();
+            const vehicleId = snapshot.key;
+            console.log('🔄 Vehicle updated:', vehicleId, vehicleData);
+            displayVehicleInTable(vehicleData, vehicleId);
+        });
+        
+        vehiclesRef.on('child_removed', (snapshot) => {
+            const vehicleId = snapshot.key;
+            console.log('🗑️ Vehicle removed:', vehicleId);
+            removeVehicleFromTable(vehicleId);
+        });
+        
+        console.log('✅ Real-time vehicle listeners established');
+        
+    } catch (error) {
+        console.error('❌ Error setting up vehicle data:', error);
+    }
+}
+
+function removeVehicleFromTable(vehicleId) {
+    const tbody = document.getElementById('vehicleTableBody');
+    const row = tbody.querySelector(`tr[data-vehicle-id="${vehicleId}"]`);
+    if (row) {
+        row.remove();
+        // Re-number the remaining rows
+        renumberTableRows();
+        updateEmptyState();
+    }
+}
+
+function renumberTableRows() {
+    const tbody = document.getElementById('vehicleTableBody');
+    const rows = tbody.querySelectorAll('tr');
+    rows.forEach((row, index) => {
+        const firstCell = row.querySelector('td');
+        if (firstCell) {
+            firstCell.textContent = index + 1;
+        }
+    });
+}
+
+// Notification system for user feedback
+function showNotification(message, type = 'info') {
+    // Create notification element
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
+    notification.innerHTML = `
+        <div class="notification-content">
+            <i class="fas ${getNotificationIcon(type)}"></i>
+            <span>${message}</span>
+            <button class="notification-close">&times;</button>
+        </div>
+    `;
+    
+    // Add to page
+    document.body.appendChild(notification);
+    
+    // Auto-remove after 5 seconds
+    setTimeout(() => {
+        if (notification.parentNode) {
+            notification.parentNode.removeChild(notification);
+        }
+    }, 5000);
+    
+    // Close button functionality
+    const closeBtn = notification.querySelector('.notification-close');
+    closeBtn.addEventListener('click', () => {
+        if (notification.parentNode) {
+            notification.parentNode.removeChild(notification);
+        }
+    });
+}
+
+function getNotificationIcon(type) {
+    switch (type) {
+        case 'success': return 'fa-check-circle';
+        case 'error': return 'fa-exclamation-circle';
+        case 'warning': return 'fa-exclamation-triangle';
+        default: return 'fa-info-circle';
+    }
+}
+updateEmptyState();
+
+// Vehicle Details Modal Functions
+let currentVehicleId = null;
+let currentVehicleData = null;
+
+function openVehicleDetailsModal(vehicleId) {
+    console.log('🚗 Opening vehicle details modal for vehicleId:', vehicleId);
+    currentVehicleId = vehicleId;
+    console.log('✅ Set currentVehicleId to:', currentVehicleId);
+    
+    // Create modal if it doesn't exist
+    let modal = document.getElementById('vehicleDetailsModal');
+    if (!modal) {
+        modal = createVehicleDetailsModal();
+    }
+    
+    // Show modal with loading state
+    const content = document.getElementById('vehicleDetailsContent');
+    content.innerHTML = `
+        <div style="text-align: center; padding: 2rem;">
+            <i class="fas fa-spinner fa-spin" style="font-size: 2rem; color: var(--primary-color);"></i>
+            <p style="margin-top: 1rem; color: #666;">Loading vehicle details...</p>
+        </div>
+    `;
+    
+    modal.classList.add('show');
+    
+    // Fetch fresh data from Firebase
+    fetchVehicleFromFirebase(vehicleId)
+        .then(vehicleData => {
+            if (!vehicleData) {
+                content.innerHTML = `
+                    <div style="text-align: center; padding: 2rem;">
+                        <i class="fas fa-exclamation-triangle" style="font-size: 2rem; color: #e74c3c;"></i>
+                        <p style="margin-top: 1rem; color: #e74c3c;">Vehicle not found</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            console.log('📊 Fresh vehicle data for details:', vehicleData);
+            // Store vehicle data globally for PDF export
+            currentVehicleData = vehicleData;
+            // Populate modal content with fresh data
+            content.innerHTML = generateVehicleDetailsHTML(vehicleData);
+            
+            // Set focus for accessibility
+            const firstFocusable = modal.querySelector('button, input, select, textarea, [tabindex]:not([tabindex="-1"])');
+            if (firstFocusable) firstFocusable.focus();
+        })
+        .catch(error => {
+            console.error('❌ Error loading vehicle details:', error);
+            content.innerHTML = `
+                <div style="text-align: center; padding: 2rem;">
+                    <i class="fas fa-exclamation-triangle" style="font-size: 2rem; color: #e74c3c;"></i>
+                    <p style="margin-top: 1rem; color: #e74c3c;">Error loading vehicle details</p>
+                </div>
+            `;
+        });
+}
+
+function closeVehicleDetailsModal() {
+    const modal = document.getElementById('vehicleDetailsModal');
+    if (modal) {
+        modal.classList.remove('show');
+    }
+    currentVehicleId = null;
+    currentVehicleData = null;
+}
+
+// PDF Export Function
+function exportVehicleToPDF() {
+    try {
+        // Get current vehicle data from the modal
+        const modal = document.getElementById('vehicleDetailsModal');
+        if (!modal || !currentVehicleData) {
+            showNotification('No vehicle data available for export', 'error');
+            return;
+        }
+
+        showNotification('Generating PDF...', 'info');
+
+        // Initialize jsPDF
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+
+        // Company header
+        doc.setFontSize(20);
+        doc.setTextColor(44, 62, 80);
+        doc.text('Dreamex Datalab HSE', 20, 25);
+        
+        doc.setFontSize(16);
+        doc.text('Vehicle Details Report', 20, 35);
+
+        // Vehicle title
+        doc.setFontSize(14);
+        doc.setTextColor(52, 73, 94);
+        const vehicleTitle = `${currentVehicleData.plateNumber || 'N/A'} - ${currentVehicleData.vehicleType || 'Vehicle'}`;
+        doc.text(vehicleTitle, 20, 50);
+
+        // Current date
+        doc.setFontSize(10);
+        doc.setTextColor(127, 140, 141);
+        const currentDate = new Date().toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+        });
+        doc.text(`Generated on: ${currentDate}`, 20, 60);
+
+        // Vehicle Information Section
+        let yPosition = 80;
+        doc.setFontSize(12);
+        doc.setTextColor(44, 62, 80);
+        doc.text('Vehicle Information', 20, yPosition);
+        
+        // Draw line under section header
+        doc.setDrawColor(52, 73, 94);
+        doc.line(20, yPosition + 2, 190, yPosition + 2);
+        
+        yPosition += 15;
+        doc.setFontSize(10);
+        doc.setTextColor(85, 85, 85);
+
+        // Vehicle details in two columns
+        const leftColumnX = 20;
+        const rightColumnX = 110;
+        
+        const vehicleInfo = [
+            ['Plate Number:', currentVehicleData.plateNumber || 'N/A'],
+            ['Vehicle Type:', currentVehicleData.vehicleType || 'N/A'],
+            ['Make:', currentVehicleData.vehicleMake || 'N/A'],
+            ['Model:', currentVehicleData.vehicleModel || 'N/A'],
+            ['Year:', currentVehicleData.vehicleYear || 'N/A'],
+            ['Status:', currentVehicleData.vehicleStatus || currentVehicleData.status || 'N/A']
+        ];
+
+        const assignmentInfo = [
+            ['Department:', currentVehicleData.assignmentDept || 'N/A'],
+            ['Site Assignment:', currentVehicleData.siteAssignment || 'N/A'],
+            ['Assigned Driver:', currentVehicleData.assignedDriver || 'N/A'],
+            ['Fuel Type:', currentVehicleData.fuelType || 'N/A'],
+            ['Securing Status:', currentVehicleData.securingStatus || 'N/A'],
+            ['Tank:', currentVehicleData.tankCapacity || 'N/A']
+        ];
+
+        // Left column
+        vehicleInfo.forEach((item, index) => {
+            doc.setFont(undefined, 'bold');
+            doc.text(item[0], leftColumnX, yPosition + (index * 8));
+            doc.setFont(undefined, 'normal');
+            doc.text(item[1], leftColumnX + 35, yPosition + (index * 8));
+        });
+
+        // Right column
+        assignmentInfo.forEach((item, index) => {
+            doc.setFont(undefined, 'bold');
+            doc.text(item[0], rightColumnX, yPosition + (index * 8));
+            doc.setFont(undefined, 'normal');
+            doc.text(item[1], rightColumnX + 35, yPosition + (index * 8));
+        });
+
+        // Technical Information Section
+        yPosition += 60;
+        doc.setFontSize(12);
+        doc.setTextColor(44, 62, 80);
+        doc.text('Technical Information', 20, yPosition);
+        doc.line(20, yPosition + 2, 190, yPosition + 2);
+        
+        yPosition += 15;
+        doc.setFontSize(10);
+        doc.setTextColor(85, 85, 85);
+
+        const technicalInfo = [
+            ['VIN Number:', currentVehicleData.vinNumber || 'N/A'],
+            ['Current Mileage:', currentVehicleData.currentMileage || 'N/A'],
+            ['Engine Size:', currentVehicleData.engineSize || 'N/A'],
+            ['Average Value:', currentVehicleData.averageValue || 'N/A']
+        ];
+
+        const documentInfo = [
+            ['Insurance Expiry:', currentVehicleData.insuranceExpiry || 'N/A'],
+            ['Registration Expiry:', currentVehicleData.registrationExpiry || 'N/A'],
+            ['Asset Value:', currentVehicleData.assetValue || 'N/A'],
+            ['Attachment:', currentVehicleData.vehicleAttachment ? 'Yes' : 'No']
+        ];
+
+        // Left column
+        technicalInfo.forEach((item, index) => {
+            doc.setFont(undefined, 'bold');
+            doc.text(item[0], leftColumnX, yPosition + (index * 8));
+            doc.setFont(undefined, 'normal');
+            doc.text(item[1], leftColumnX + 35, yPosition + (index * 8));
+        });
+
+        // Right column
+        documentInfo.forEach((item, index) => {
+            doc.setFont(undefined, 'bold');
+            doc.text(item[0], rightColumnX, yPosition + (index * 8));
+            doc.setFont(undefined, 'normal');
+            doc.text(item[1], rightColumnX + 35, yPosition + (index * 8));
+        });
+
+        // Notes Section
+        if (currentVehicleData.vehicleNotes && currentVehicleData.vehicleNotes.trim()) {
+            yPosition += 50;
+            doc.setFontSize(12);
+            doc.setTextColor(44, 62, 80);
+            doc.text('Notes', 20, yPosition);
+            doc.line(20, yPosition + 2, 190, yPosition + 2);
+            
+            yPosition += 10;
+            doc.setFontSize(10);
+            doc.setTextColor(85, 85, 85);
+            
+            // Split notes into lines to fit page width
+            const splitNotes = doc.splitTextToSize(currentVehicleData.vehicleNotes, 170);
+            doc.text(splitNotes, 20, yPosition);
+        }
+
+        // Footer
+        doc.setFontSize(8);
+        doc.setTextColor(127, 140, 141);
+        doc.text('Confidential - Dreamex Datalab HSE Fleet Management System', 20, 280);
+
+        // Generate filename
+        const plateNumber = currentVehicleData.plateNumber || 'Unknown';
+        const timestamp = new Date().toISOString().split('T')[0];
+        const filename = `Vehicle_${plateNumber}_${timestamp}.pdf`;
+
+        // Save the PDF
+        doc.save(filename);
+        
+        showNotification('PDF exported successfully', 'success');
+
+    } catch (error) {
+        console.error('Error generating PDF:', error);
+        showNotification('Error generating PDF. Please try again.', 'error');
+    }
+}
+
+function generateVehicleDetailsHTML(vehicle) {
+    const formatValue = (value, fallback = 'Not specified') => value || fallback;
+    const formatDate = (dateStr) => dateStr ? new Date(dateStr).toLocaleDateString('en-US', { 
+        year: 'numeric', month: 'long', day: 'numeric' 
+    }) : 'Not specified';
+    
+    return `
+        <div class="details-grid">
+            <!-- Basic Vehicle Information -->
+            <div class="detail-section">
+                <h4><i class="fas fa-car"></i> Vehicle Information</h4>
+                <div class="detail-row">
+                    <span class="detail-label">Plate Number:</span>
+                    <span class="detail-value">${formatValue(vehicle.plateNumber)}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Type:</span>
+                    <span class="detail-value">${formatValue(vehicle.vehicleType)}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Make:</span>
+                    <span class="detail-value">${formatValue(vehicle.vehicleMake)}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Model:</span>
+                    <span class="detail-value">${formatValue(vehicle.vehicleModel)}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Year:</span>
+                    <span class="detail-value">${formatValue(vehicle.vehicleYear)}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Status:</span>
+                    <span class="detail-value status-${(vehicle.vehicleStatus || '').toLowerCase()}">${formatValue(vehicle.vehicleStatus)}</span>
+                </div>
+            </div>
+            
+            <!-- Assignment Information -->
+            <div class="detail-section">
+                <h4><i class="fas fa-building"></i> Assignment</h4>
+                <div class="detail-row">
+                    <span class="detail-label">Department:</span>
+                    <span class="detail-value">${formatValue(vehicle.assignmentDept)}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Site:</span>
+                    <span class="detail-value">${formatValue(vehicle.siteAssignment)}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Assigned Driver:</span>
+                    <span class="detail-value">${formatValue(vehicle.assignedDriver)}</span>
+                </div>
+            </div>
+            
+            <!-- Technical Specifications -->
+            <div class="detail-section">
+                <h4><i class="fas fa-cogs"></i> Technical Details</h4>
+                <div class="detail-row">
+                    <span class="detail-label">VIN Number:</span>
+                    <span class="detail-value">${formatValue(vehicle.vinNumber)}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Fuel Type:</span>
+                    <span class="detail-value">${formatValue(vehicle.fuelType)}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Tank:</span>
+                    <span class="detail-value">${formatValue(vehicle.tankCapacity)}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Current Mileage:</span>
+                    <span class="detail-value">${formatValue(vehicle.currentMileage)} km</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Average Consumption:</span>
+                    <span class="detail-value">${formatValue(vehicle.engineSize)} - ${formatValue(vehicle.averageValue)}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Securing Status:</span>
+                    <span class="detail-value">${formatValue(vehicle.securingStatus)}</span>
+                </div>
+            </div>
+            
+            <!-- Financial & Documentation -->
+            <div class="detail-section">
+                <h4><i class="fas fa-file-alt"></i> Documentation & Finance</h4>
+                <div class="detail-row">
+                    <span class="detail-label">Insurance Expiry:</span>
+                    <span class="detail-value">${formatDate(vehicle.insuranceExpiry)}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Registration Expiry:</span>
+                    <span class="detail-value">${formatDate(vehicle.registrationExpiry)}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Asset Value:</span>
+                    <span class="detail-value">${vehicle.assetValue ? '$' + parseFloat(vehicle.assetValue).toLocaleString() : 'Not specified'}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Attachment:</span>
+                    <span class="detail-value">
+                        ${vehicle.vehicleAttachment ? 
+                            `<div class="attachment-info">
+                                <div class="attachment-item">
+                                    <i class="fas fa-paperclip"></i>
+                                    <span class="attachment-name">${getAttachmentName(vehicle.vehicleAttachment)}</span>
+                                    <div class="attachment-actions">
+                                        <button class="btn-link" onclick="viewAttachment('${vehicle.vehicleAttachment}', '${getAttachmentName(vehicle.vehicleAttachment)}')">
+                                            <i class="fas fa-eye"></i> View
+                                        </button>
+                                        <button class="btn-link" onclick="downloadAttachment('${vehicle.vehicleAttachment}', '${getAttachmentName(vehicle.vehicleAttachment)}')">
+                                            <i class="fas fa-download"></i> Download
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>` 
+                            : '<span class="no-attachment">No attachment</span>'
+                        }
+                    </span>
+                </div>
+            </div>
+            
+            <!-- Additional Notes -->
+            ${vehicle.vehicleNotes ? `
+            <div class="detail-section full-width">
+                <h4><i class="fas fa-sticky-note"></i> Notes</h4>
+                <div class="detail-notes">
+                    ${vehicle.vehicleNotes}
+                </div>
+            </div>
+            ` : ''}
+        </div>
+    `;
+}
+
+function editVehicle() {
+    console.log('🔧 Edit vehicle called, currentVehicleId:', currentVehicleId);
+    
+    if (!currentVehicleId) {
+        showNotification('No vehicle selected for editing', 'error');
+        return;
+    }
+    
+    // Close the details modal first
+    closeVehicleDetailsModal();
+    
+    // Fetch fresh data from Firebase
+    fetchVehicleFromFirebase(currentVehicleId)
+        .then(vehicleData => {
+            if (!vehicleData) {
+                showNotification('Vehicle data not found in database', 'error');
+                return;
+            }
+            
+            console.log('📊 Fresh vehicle data from Firebase:', vehicleData);
+            // Open the edit modal with fresh data
+            openEditVehicleModal(vehicleData, currentVehicleId);
+        })
+        .catch(error => {
+            console.error('❌ Error fetching vehicle data:', error);
+            showNotification('Error loading vehicle data', 'error');
+        });
+}
+
+async function fetchVehicleFromFirebase(vehicleId) {
+    try {
+        if (!window.authManager || !window.authManager.currentUser || !window.authManager.currentUser.companyId) {
+            throw new Error('Authentication required');
+        }
+        
+        const companyId = window.authManager.currentUser.companyId;
+        const database = firebase.database();
+        const vehicleRef = database.ref(`companies/${companyId}/vehicles/${vehicleId}`);
+        
+        console.log('� Fetching vehicle from Firebase:', vehicleId);
+        
+        const snapshot = await vehicleRef.once('value');
+        const vehicleData = snapshot.val();
+        
+        console.log('📦 Firebase returned:', vehicleData);
+        return vehicleData;
+        
+    } catch (error) {
+        console.error('❌ Error fetching vehicle from Firebase:', error);
+        throw error;
+    }
+}
+
+function openEditVehicleModal(vehicleData, vehicleId) {
+    // Create or get the modal
+    let modal = document.getElementById('addVehicleModal');
+    if (!modal) {
+        modal = createAddVehicleModal();
+    }
+    
+    // Update modal title to indicate edit mode
+    const modalTitle = modal.querySelector('.modal-header h5');
+    if (modalTitle) {
+        modalTitle.innerHTML = '<i class="fas fa-edit"></i> Edit Vehicle';
+    }
+    
+    // Update submit button text
+    const submitBtn = modal.querySelector('button[type="submit"]');
+    if (submitBtn) {
+        submitBtn.textContent = 'Update Vehicle';
+    }
+    
+    // Populate form fields with existing data
+    populateEditForm(vehicleData);
+    
+    // Set edit mode flag and vehicle ID
+    modal.setAttribute('data-edit-mode', 'true');
+    modal.setAttribute('data-vehicle-id', vehicleId);
+    
+    // Show the modal
+    modal.classList.add('show');
+    
+    // Focus first input
+    const firstInput = modal.querySelector('input, select');
+    if (firstInput) firstInput.focus();
+}
+
+function populateEditForm(vehicleData) {
+    console.log('📝 Populating edit form with data:', vehicleData);
+    
+    // Populate all form fields with existing vehicle data
+    const fieldMappings = {
+        'plateNumber': vehicleData.plateNumber,
+        'vehicleType': vehicleData.vehicleType,
+        'vehicleMake': vehicleData.vehicleMake,
+        'vehicleModel': vehicleData.vehicleModel,
+        'vehicleYear': vehicleData.vehicleYear,
+        'vehicleStatus': vehicleData.vehicleStatus || vehicleData.status,
+        'assignmentDept': vehicleData.assignmentDept,
+        'siteAssignment': vehicleData.siteAssignment,
+        'fuelType': vehicleData.fuelType,
+        'securingStatus': vehicleData.securingStatus,
+        'tankCapacity': vehicleData.tankCapacity,
+        'vinNumber': vehicleData.vinNumber,
+        'currentMileage': vehicleData.currentMileage,
+        'engineSize': vehicleData.engineSize,
+        'averageValue': vehicleData.averageValue,
+        'assignedDriver': vehicleData.assignedDriver,
+        'insuranceExpiry': vehicleData.insuranceExpiry,
+        'registrationExpiry': vehicleData.registrationExpiry,
+        'assetValue': vehicleData.assetValue,
+        'vehicleNotes': vehicleData.vehicleNotes
+    };
+    
+    // Set each field value
+    Object.keys(fieldMappings).forEach(fieldId => {
+        const field = document.getElementById(fieldId);
+        const value = fieldMappings[fieldId];
+        
+        if (field && value !== undefined && value !== null && value !== '') {
+            field.value = value;
+            console.log(`✅ Set ${fieldId} = ${value}`);
+        }
+    });
+    
+    // Handle attachment display for edit mode
+    handleAttachmentInEditMode(vehicleData.vehicleAttachment);
+    
+    // Repopulate dropdowns first
+    populateVehicleSelects();
+    
+    // Handle make/model relationship with proper timing
+    if (vehicleData.vehicleMake) {
+        console.log('🚗 Setting vehicle make:', vehicleData.vehicleMake);
+        
+        // Set the make first
+        const makeSelect = document.getElementById('vehicleMake');
+        if (makeSelect) {
+            makeSelect.value = vehicleData.vehicleMake;
+        }
+        
+        // Update models for the selected make and then set the model
+        setTimeout(() => {
+            updateModelsForMake(vehicleData.vehicleMake);
+            
+            // Set the model after models are populated
+            if (vehicleData.vehicleModel) {
+                setTimeout(() => {
+                    const modelSelect = document.getElementById('vehicleModel');
+                    if (modelSelect) {
+                        modelSelect.value = vehicleData.vehicleModel;
+                        console.log('✅ Set vehicle model:', vehicleData.vehicleModel);
+                    }
+                }, 50);
+            }
+        }, 50);
+    }
+}
+
+function handleAttachmentInEditMode(attachmentUrl) {
+    const attachmentInput = document.getElementById('vehicleAttachment');
+    const attachmentContainer = attachmentInput?.parentElement;
+    
+    if (!attachmentContainer) return;
+    
+    // Remove any existing attachment info
+    const existingInfo = attachmentContainer.querySelector('.current-attachment-info');
+    if (existingInfo) {
+        existingInfo.remove();
+    }
+    
+    if (attachmentUrl) {
+        // Create attachment info display
+        const attachmentInfo = document.createElement('div');
+        attachmentInfo.className = 'current-attachment-info';
+        attachmentInfo.style.cssText = `
+            margin-top: 8px;
+            padding: 8px 12px;
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #495057;
+        `;
+        
+        const attachmentName = getAttachmentName(attachmentUrl);
+        attachmentInfo.innerHTML = `
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+                <div>
+                    <i class="fas fa-paperclip" style="margin-right: 5px; color: #6c757d;"></i>
+                    <strong>Current:</strong> ${attachmentName}
+                </div>
+                <div>
+                    <button type="button" class="btn-link" onclick="viewAttachment('${attachmentUrl}', '${attachmentName}')" style="font-size: 11px; padding: 2px 6px; margin-right: 5px;">
+                        <i class="fas fa-eye"></i> View
+                    </button>
+                    <button type="button" class="btn-link" onclick="downloadAttachment('${attachmentUrl}', '${attachmentName}')" style="font-size: 11px; padding: 2px 6px;">
+                        <i class="fas fa-download"></i> Download
+                    </button>
+                </div>
+            </div>
+            <div style="margin-top: 4px; font-size: 11px; color: #6c757d;">
+                Select a new file to replace the current attachment
+            </div>
+        `;
+        
+        // Insert after the input field
+        attachmentContainer.insertBefore(attachmentInfo, attachmentInput.nextSibling);
+    }
+}
+
+// Edit vehicle directly from table action button
+function editVehicleFromTable(vehicleId) {
+    console.log('🔧 Edit vehicle from table, vehicleId:', vehicleId);
+    currentVehicleId = vehicleId;
+    
+    // Fetch fresh data from Firebase and open edit modal
+    fetchVehicleFromFirebase(vehicleId)
+        .then(vehicleData => {
+            if (!vehicleData) {
+                showNotification('Vehicle data not found in database', 'error');
+                return;
+            }
+            
+            console.log('📊 Fresh vehicle data from Firebase:', vehicleData);
+            // Open the edit modal with fresh data
+            openEditVehicleModal(vehicleData, vehicleId);
+        })
+        .catch(error => {
+            console.error('❌ Error fetching vehicle data:', error);
+            showNotification('Error loading vehicle data', 'error');
+        });
+}
+
+// Delete vehicle function
+function deleteVehicle(vehicleId) {
+    // Get vehicle data for confirmation message
+    fetchVehicleFromFirebase(vehicleId)
+        .then(vehicleData => {
+            if (!vehicleData) {
+                showNotification('Vehicle not found', 'error');
+                return;
+            }
+            
+            const vehicleName = vehicleData.plateNumber || 'Unknown Vehicle';
+            const vehicleType = vehicleData.vehicleType || 'Vehicle';
+            
+            // Show custom confirmation modal
+            showDeleteConfirmation(vehicleId, vehicleName, vehicleType, vehicleData);
+        })
+        .catch(error => {
+            console.error('❌ Error fetching vehicle for deletion:', error);
+            showNotification('Error loading vehicle data', 'error');
+        });
+}
+
+function showDeleteConfirmation(vehicleId, vehicleName, vehicleType, vehicleData) {
+    // Create confirmation modal
+    const confirmModal = document.createElement('div');
+    confirmModal.className = 'modal confirmation-modal';
+    confirmModal.innerHTML = `
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5><i class="fas fa-exclamation-triangle" style="color: #dc3545;"></i> Confirm Deletion</h5>
+                <button class="close-btn" onclick="closeDeleteConfirmation()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="delete-confirmation-content">
+                    <div class="vehicle-info">
+                        <h6>You are about to delete:</h6>
+                        <div class="vehicle-details">
+                            <strong>${vehicleName}</strong> (${vehicleType})<br>
+                            <small>Make: ${vehicleData.vehicleMake || 'N/A'} | Model: ${vehicleData.vehicleModel || 'N/A'}</small>
+                        </div>
+                    </div>
+                    <div class="warning-message">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <strong>Warning:</strong> This action cannot be undone. All vehicle data will be permanently removed.
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeDeleteConfirmation()">Cancel</button>
+                <button type="button" class="btn btn-danger" onclick="confirmDelete('${vehicleId}', '${vehicleName}')">
+                    <i class="fas fa-trash"></i> Delete Vehicle
+                </button>
+            </div>
+        </div>
+    `;
+    
+    document.body.appendChild(confirmModal);
+    confirmModal.classList.add('show');
+    
+    // Focus the delete button for keyboard navigation
+    setTimeout(() => {
+        const deleteBtn = confirmModal.querySelector('.btn-danger');
+        if (deleteBtn) deleteBtn.focus();
+    }, 100);
+}
+
+function closeDeleteConfirmation() {
+    const modal = document.querySelector('.confirmation-modal');
+    if (modal) {
+        modal.classList.remove('show');
+        setTimeout(() => {
+            if (modal.parentNode) {
+                modal.parentNode.removeChild(modal);
+            }
+        }, 300);
+    }
+}
+
+function confirmDelete(vehicleId, vehicleName) {
+    closeDeleteConfirmation();
+    deleteVehicleFromFirebase(vehicleId, vehicleName);
+}
+
+async function deleteVehicleFromFirebase(vehicleId, vehicleName) {
+    try {
+        if (!window.authManager || !window.authManager.currentUser || !window.authManager.currentUser.companyId) {
+            showNotification('Authentication required to delete vehicle', 'error');
+            return;
+        }
+        
+        const companyId = window.authManager.currentUser.companyId;
+        const database = firebase.database();
+        const vehicleRef = database.ref(`companies/${companyId}/vehicles/${vehicleId}`);
+        
+        console.log('🗑️ Deleting vehicle from Firebase:', vehicleId);
+        
+        // Delete from Firebase (this will trigger real-time listeners)
+        await vehicleRef.remove();
+        
+        console.log('✅ Vehicle deleted successfully:', vehicleId);
+        showNotification(`Vehicle "${vehicleName}" deleted successfully`, 'success');
+        
+    } catch (error) {
+        console.error('❌ Error deleting vehicle from Firebase:', error);
+        showNotification('Error deleting vehicle. Please try again.', 'error');
+    }
+}
+
+// Attachment handling functions
+function getAttachmentName(attachmentPath) {
+    if (!attachmentPath) return 'Attachment';
+    
+    // If it's an object with name property (metadata)
+    if (typeof attachmentPath === 'object' && attachmentPath.name) {
+        return attachmentPath.name;
+    }
+    
+    // If it's a Firebase Storage URL, extract filename
+    if (typeof attachmentPath === 'string') {
+        // Handle Firebase Storage URLs
+        if (attachmentPath.includes('firebasestorage.googleapis.com')) {
+            try {
+                // Extract filename from Firebase Storage URL
+                const url = new URL(attachmentPath);
+                const pathname = decodeURIComponent(url.pathname);
+                
+                // Firebase Storage URLs have format: /v0/b/bucket/o/path%2Fto%2Ffile.ext
+                const parts = pathname.split('/');
+                if (parts.length > 4) {
+                    const filePath = parts[parts.length - 1];
+                    // Remove Firebase prefixes and get actual filename
+                    const fileName = filePath.split('/').pop();
+                    
+                    // Remove timestamp prefix if present (e.g., "1234567890_filename.pdf" -> "filename.pdf")
+                    if (fileName.includes('_')) {
+                        const withoutTimestamp = fileName.substring(fileName.indexOf('_') + 1);
+                        return withoutTimestamp || fileName;
+                    }
+                    
+                    return fileName;
+                }
+            } catch (error) {
+                console.warn('Error parsing Firebase Storage URL:', error);
+            }
+        }
+        
+        // Fallback for regular URLs or paths
+        const parts = attachmentPath.split('/');
+        const fileName = parts[parts.length - 1];
+        // Remove any query parameters
+        return fileName.split('?')[0] || 'Attachment';
+    }
+    
+    return 'Attachment';
+}
+
+function viewAttachment(attachmentUrl, fileName) {
+    if (!attachmentUrl) {
+        showNotification('No attachment available', 'warning');
+        return;
+    }
+    
+    try {
+        // Get file extension to determine how to handle viewing
+        const fileExtension = fileName.toLowerCase().split('.').pop();
+        const imageExtensions = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'];
+        const documentExtensions = ['pdf', 'doc', 'docx', 'txt'];
+        
+        if (imageExtensions.includes(fileExtension)) {
+            // For images, create a modal viewer
+            openImageViewer(attachmentUrl, fileName);
+        } else if (documentExtensions.includes(fileExtension)) {
+            // For documents, open in new tab with view intent
+            const viewUrl = attachmentUrl + '#view=FitH';
+            const newWindow = window.open(viewUrl, '_blank', 'noopener,noreferrer');
+            
+            if (!newWindow) {
+                showNotification('Please allow popups to view attachments', 'warning');
+                // Fallback: try to open in same tab
+                window.open(attachmentUrl, '_blank');
+            } else {
+                showNotification('Opening document viewer...', 'info');
+            }
+        } else {
+            // For other file types, open in new tab
+            const newWindow = window.open(attachmentUrl, '_blank', 'noopener,noreferrer');
+            
+            if (!newWindow) {
+                showNotification('Please allow popups to view attachments', 'warning');
+                // Fallback: try direct download
+                downloadAttachment(attachmentUrl, fileName);
+            } else {
+                showNotification('Opening file viewer...', 'info');
+            }
+        }
+    } catch (error) {
+        console.error('Error viewing attachment:', error);
+        showNotification('Error opening attachment', 'error');
+    }
+}
+
+function openImageViewer(imageUrl, fileName) {
+    // Create image viewer modal
+    const imageModal = document.createElement('div');
+    imageModal.className = 'modal image-viewer-modal';
+    imageModal.innerHTML = `
+        <div class="modal-content image-viewer-content">
+            <div class="modal-header">
+                <h5><i class="fas fa-image"></i> ${fileName}</h5>
+                <button class="close-btn" onclick="closeImageViewer()">&times;</button>
+            </div>
+            <div class="modal-body image-viewer-body">
+                <img src="${imageUrl}" alt="${fileName}" class="viewer-image" />
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeImageViewer()">Close</button>
+                <button type="button" class="btn btn-primary" onclick="downloadAttachment('${imageUrl}', '${fileName}')">
+                    <i class="fas fa-download"></i> Download
+                </button>
+            </div>
+        </div>
+    `;
+    
+    document.body.appendChild(imageModal);
+    imageModal.classList.add('show');
+    
+    // Close on click outside
+    imageModal.addEventListener('click', (e) => {
+        if (e.target === imageModal) {
+            closeImageViewer();
+        }
+    });
+    
+    // Close on Escape key
+    const escapeHandler = (e) => {
+        if (e.key === 'Escape') {
+            closeImageViewer();
+            document.removeEventListener('keydown', escapeHandler);
+        }
+    };
+    document.addEventListener('keydown', escapeHandler);
+}
+
+function closeImageViewer() {
+    const imageModal = document.querySelector('.image-viewer-modal');
+    if (imageModal) {
+        imageModal.classList.remove('show');
+        setTimeout(() => {
+            if (imageModal.parentNode) {
+                imageModal.parentNode.removeChild(imageModal);
+            }
+        }, 300);
+    }
+}
+
+function downloadAttachment(attachmentUrl, fileName) {
+    if (!attachmentUrl) {
+        showNotification('No attachment available', 'warning');
+        return;
+    }
+    
+    try {
+        // Create temporary link element for download
+        const link = document.createElement('a');
+        link.href = attachmentUrl;
+        link.download = fileName || 'vehicle-attachment';
+        link.target = '_blank';
+        
+        // Append to body, click, and remove
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        
+        showNotification('Download started', 'success');
+    } catch (error) {
+        console.error('Download error:', error);
+        showNotification('Error downloading attachment', 'error');
+    }
+}
+
+// FAB open
+const addVehicleFab=document.getElementById('addVehicleFab'); addVehicleFab.addEventListener('click',()=>openAddVehicleModal());
+
+// Global dismissal
+window.addEventListener('click',e=>{ const modal=document.getElementById('addVehicleModal'); if(modal && e.target===modal){ closeVehicleModal(); }});
+window.addEventListener('keydown',e=>{ if(e.key==='Escape'){ const modal=document.getElementById('addVehicleModal'); if(modal && modal.classList.contains('show')){ closeVehicleModal(); }} });
+
+function trapFocus(container){ const focusableSelectors='a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])'; const focusable=Array.from(container.querySelectorAll(focusableSelectors)); if(focusable.length===0) return; let first=focusable[0]; let last=focusable[focusable.length-1]; container.addEventListener('keydown',e=>{ if(e.key==='Tab'){ if(e.shiftKey && document.activeElement===first){ e.preventDefault(); last.focus(); } else if(!e.shiftKey && document.activeElement===last){ e.preventDefault(); first.focus(); } } }); }
+
+// Enhanced menu visibility system based on roles.html template
+
+// Reset all menu items to hidden
+function resetMenuVisibility() {
+    document.querySelectorAll('[data-feature]').forEach(item => {
+        item.classList.remove('menu-visible');
+    });
+    document.querySelectorAll('.menu-dropdown').forEach(dropdown => {
+        dropdown.classList.remove('menu-visible');
+    });
+}
+
+// Emergency fallback - show basic menu items
+function showBasicMenu() {
+    console.log('🔧 Emergency fallback: Showing basic menu items');
+    resetMenuVisibility();
+    
+    // Remove loading class
+    const sidebar = document.querySelector('.sidebar');
+    if (sidebar) {
+        sidebar.classList.remove('menu-loading');
+    }
+    
+    const homeItem = document.querySelector('[data-feature="home_view"]');
+    if (homeItem) {
+        homeItem.classList.add('menu-visible');
+    }
+}
+
+// Feature-based authorization system that takes priority over role permissions
+async function updateMenuWithFeatureAuthorization() {
+    console.log('🎯 Starting feature-based menu authorization for fleet.html...');
+    
+    try {
+        let currentUser = null;
+        let companyId = null;
+        
+        // Get user and company info using authManager first
+        if (window.authManager && window.authManager.currentUser) {
+            currentUser = window.authManager.currentUser;
+            companyId = currentUser.companyId;
+            console.log('👤 Using AuthManager - User:', currentUser.email, 'Company ID:', companyId);
+        } else if (firebase.auth().currentUser) {
+            currentUser = firebase.auth().currentUser;
+            console.log('👤 Using Firebase auth - will search for company');
+        } else {
+            console.log('❌ No authenticated user found');
+            resetMenuVisibility();
+            return;
+        }
+        
+        // If no company ID from authManager, search companies collection
+        if (!companyId && currentUser) {
+            console.log('🔍 Searching for user company...');
+            const database = firebase.database();
+            const companiesRef = database.ref('companies');
+            const companiesSnapshot = await companiesRef.once('value');
+            
+            if (companiesSnapshot.exists()) {
+                const companies = companiesSnapshot.val();
+                
+                for (const [cId, company] of Object.entries(companies)) {
+                    if (company.status !== 'active') continue;
+                    
+                    if (company.users && company.users[currentUser.uid]) {
+                        companyId = cId;
+                        console.log(`✅ Found user in company: ${companyId} (${company.name})`);
+                        break;
+                    }
+                }
+            }
+        }
+        
+        if (!companyId) {
+            console.error('❌ No company ID found, cannot determine authorized features');
+            resetMenuVisibility();
+            return;
+        }
+        
+        // Apply feature-based authorization
+        await applyFeatureBasedMenuVisibility(companyId);
+        
+    } catch (error) {
+        console.error('❌ Error in feature-based menu authorization:', error);
+        resetMenuVisibility();
+    }
+}
+
+async function applyFeatureBasedMenuVisibility(companyId) {
+    try {
+        console.log('🔧 Applying feature-based menu visibility for company:', companyId);
+        
+        // Get platform features
+        const database = firebase.database();
+        const featuresSnapshot = await database.ref('/platformFeatures').once('value');
+        
+        if (!featuresSnapshot.exists()) {
+            console.log('⚠️ No platform features found');
+            resetMenuVisibility();
+            return;
+        }
+        
+        const featuresData = featuresSnapshot.val();
+        
+        // Get company's selected features
+        const companySnapshot = await database.ref(`/companies/${companyId}`).once('value');
+        const companyData = companySnapshot.val();
+        
+        if (!companyData) {
+            console.error('❌ Company data not found');
+            resetMenuVisibility();
+            return;
+        }
+        
+        const subscribedFeatureIds = companyData.selectedFeatures || [];
+        console.log('🏢 Company subscribed features:', subscribedFeatureIds);
+        
+        if (subscribedFeatureIds.length === 0) {
+            console.log('⚠️ Company has no subscribed features');
+            resetMenuVisibility();
+            return;
+        }
+        
+        // Collect authorized pages from subscribed features
+        const authorizedPages = [];
+        subscribedFeatureIds.forEach(featureId => {
+            const feature = featuresData[featureId];
+            if (feature && feature.status === 'active' && feature.authorizedPages) {
+                console.log(`📦 Adding pages from feature "${feature.name}":`, feature.authorizedPages);
+                authorizedPages.push(...feature.authorizedPages);
+            } else {
+                console.log(`⚠️ Feature ${featureId} not found or inactive`);
+            }
+        });
+        
+        console.log('🔐 All authorized pages:', authorizedPages);
+        
+        // Reset all menu items first
+        resetMenuVisibility();
+        
+        // Create set of authorized features
+        const authorizedFeatures = new Set();
+        authorizedPages.forEach(pageInfo => {
+            if (pageInfo.feature) {
+                authorizedFeatures.add(pageInfo.feature);
+            }
+        });
+        
+        console.log('🎯 Authorized features for fleet.html:', Array.from(authorizedFeatures));
+        
+        // Apply menu visibility
+        const allMenuItems = document.querySelectorAll('#roleBasedMenu li[data-feature]');
+        let visibleCount = 0;
+        
+        allMenuItems.forEach(menuItem => {
+            const featureAttribute = menuItem.getAttribute('data-feature');
+            const isAuthorized = authorizedFeatures.has(featureAttribute);
+            const isDropdownContainer = menuItem.classList.contains('menu-dropdown');
+            
+            if (isDropdownContainer) {
+                return; // Handle dropdowns separately after all items are processed
+            }
+            
+            if (isAuthorized) {
+                menuItem.classList.add('menu-visible');
+                visibleCount++;
+                console.log(`✅ Authorized: ${featureAttribute}`);
+            } else {
+                console.log(`❌ Not authorized: ${featureAttribute}`);
+            }
+        });
+        
+        // Handle dropdown menus - show dropdown if any child is visible
+        document.querySelectorAll('.menu-dropdown').forEach(dropdown => {
+            const children = dropdown.querySelectorAll('li[data-feature].menu-visible');
+            if (children.length > 0) {
+                dropdown.classList.add('menu-visible');
+                console.log(`✅ Dropdown visible (${children.length} visible children)`);
+            }
+        });
+        
+        // Remove loading class
+        const sidebar = document.querySelector('.sidebar');
+        if (sidebar) {
+            sidebar.classList.remove('menu-loading');
+        }
+        
+        console.log(`✅ Menu authorization complete. Visible items: ${visibleCount}`);
+        
+        if (visibleCount === 0) {
+            console.log('⚠️ No items visible, showing basic menu as fallback');
+            showBasicMenu();
+        }
+        
+    } catch (error) {
+        console.error('❌ Error applying feature-based menu visibility:', error);
+        resetMenuVisibility();
+    }
+}
+
+// Make updateMenuWithFeatureAuthorization available globally
+window.updateMenuWithFeatureAuthorization = updateMenuWithFeatureAuthorization;
+
+// Initialize menu system when page loads
+document.addEventListener('DOMContentLoaded', async function() {
+    try {
+        await updateMenuWithFeatureAuthorization();
+    } catch (error) {
+        console.error('❌ Error initializing menu:', error);
+        showBasicMenu();
+    }
+});
+
+// Initialize vehicle data with fallback
+updateEmptyState();
+setTimeout(() => {
+    if (window.authManager && window.authManager.currentUser && window.authManager.currentUser.companyId) {
+        initializeVehicleData();
+    }
+}, 2000);
+</script>
+</body>
+</html>

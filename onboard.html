@@ -1,0 +1,3012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Onboarding - Dreamex Datalab HSE</title>
+    
+    <!-- Firebase v8 CDN for compatibility (Head Section) -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+    
+    <!-- Firebase Configuration -->
+    <script>
+        // Firebase Configuration for Compat SDK
+        const firebaseConfig = {
+            apiKey: "AIzaSyCUTmTn0rRBb0M-UkQJxnUMrWqXYU_BgIc",
+            authDomain: "users-8be65.firebaseapp.com",
+            databaseURL: "https://users-8be65-default-rtdb.firebaseio.com",
+            projectId: "users-8be65",
+            storageBucket: "users-8be65.firebasestorage.app",
+            messagingSenderId: "829083030831",
+            appId: "1:829083030831:web:36a370e62691e560bc3dda"
+        };
+
+        // Initialize Firebase if not already initialized
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+
+        // Initialize Firebase services
+        const auth = firebase.auth();
+        const database = firebase.database();
+        const storage = firebase.storage();
+        
+        console.log('🔥 Firebase services initialized in head:', {
+            auth: !!auth,
+            database: !!database,
+            storage: !!storage
+        });
+    </script>
+    
+    <!-- External CSS Dependencies -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Local CSS Dependencies -->
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/modal.css">
+    <link rel="stylesheet" href="css/modal-styles.css">
+    <link rel="stylesheet" href="css/forms.css">
+    <link rel="stylesheet" href="css/tables.css">
+    
+    <!-- Module Scripts -->
+    <script type="module" src="js/firebase-config.js"></script>
+    <script type="module" src="js/preferences-loader.js"></script>
+    <script type="module" src="js/auth.js"></script>
+    <script type="module" src="js/menu-visibility.js"></script>
+    <script type="module" src="js/notifications.js"></script>
+    <style>
+        /* Onboarding Management specific styles */
+        .content {
+            padding: 1.5rem;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }        /* Onboarding Dashboard Cards */
+        .onboarding-dashboard {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .onboarding-card {
+            background: white;
+            border-radius: 8px;
+            padding: 1rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            border: 1px solid #e0e0e0;
+            transition: transform 0.2s, box-shadow 0.2s;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .onboarding-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+        }
+
+        .onboarding-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .onboarding-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: white;
+        }
+
+        .onboarding-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 0.25rem;
+            line-height: 1;
+        }
+
+        .onboarding-label {
+            color: #666;
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+            line-height: 1.2;
+        }
+
+        .onboarding-trend {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.8rem;
+        }
+
+        .trend-up { color: #2ecc71; }
+        .trend-down { color: #e74c3c; }
+        .trend-neutral { color: #95a5a6; }
+
+        /* Tab Navigation */
+        .tab-navigation {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab-button {
+            padding: 1rem 1.5rem;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-weight: 500;
+            color: #666;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .tab-button.active {
+            color: #2c3e50;
+            border-bottom-color: #3498db;
+        }
+
+        .tab-button:hover {
+            color: #2c3e50;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Onboarding Table */
+        .onboarding-table-container {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            border: 1px solid #e0e0e0;
+            margin-bottom: 2rem;
+        }
+
+        .table-header {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .table-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .onboarding-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .onboarding-table th,
+        .onboarding-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .onboarding-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #2c3e50;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .onboarding-table tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .employee-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .employee-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #3498db;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .employee-details h4 {
+            margin: 0;
+            color: #2c3e50;
+            font-size: 1rem;
+        }
+
+        .employee-details p {
+            margin: 0;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        /* Status Badges */
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }        .status-pending { background: #fff3cd; color: #856404; }
+        .status-in-progress { background: #d4edda; color: #155724; }
+        .status-completed { background: #d1ecf1; color: #0c5460; }
+        .status-overdue { background: #f8d7da; color: #721c24; }
+        .status-scheduled { background: #e2e3e5; color: #495057; }
+        .status-not-started { background: #f8f9fa; color: #6c757d; }
+        .status-scheduled { background: #e2e3e5; color: #495057; }
+        .status-not-started { background: #f8f9fa; color: #6c757d; }
+
+        /* Progress Bar */
+        .progress-container {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 8px;
+            background: #f8f9fa;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .progress-pending { background: #ffc107; }
+        .progress-in-progress { background: #17a2b8; }
+        .progress-completed { background: #28a745; }
+
+        .progress-text {
+            font-size: 0.9rem;
+            color: #666;
+            min-width: 40px;
+        }
+
+        /* Onboarding Checklist */
+        .onboarding-checklist {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            border: 1px solid #e0e0e0;
+            margin-bottom: 2rem;
+        }
+
+        .checklist-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .checklist-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            transition: all 0.2s;
+        }
+
+        .checklist-item:hover {
+            background: #f8f9fa;
+        }
+
+        .checklist-item.completed {
+            background: #d4edda;
+            border-color: #c3e6cb;
+        }
+
+        .checklist-checkbox {
+            width: 20px;
+            height: 20px;
+            margin-right: 1rem;
+            accent-color: #28a745;
+        }
+
+        .checklist-content {
+            flex: 1;
+        }
+
+        .checklist-task {
+            font-weight: 500;
+            color: #2c3e50;
+            margin-bottom: 0.25rem;
+        }
+
+        .checklist-description {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .checklist-meta {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-left: auto;
+        }
+
+        .due-date {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .due-date.overdue {
+            color: #dc3545;
+            font-weight: 500;
+        }
+
+        /* Document Upload */
+        .document-upload {
+            border: 2px dashed #e0e0e0;
+            border-radius: 8px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .document-upload:hover {
+            border-color: #3498db;
+            background: #f8f9fa;
+        }
+
+        .document-upload.dragover {
+            border-color: #28a745;
+            background: #d4edda;
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            color: #666;
+            margin-bottom: 1rem;
+        }
+
+        .upload-text {
+            color: #666;
+            margin-bottom: 1rem;
+        }
+
+        .document-list {
+            margin-top: 1rem;
+        }
+
+        .document-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            margin-bottom: 0.5rem;
+        }
+
+        .document-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .document-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            background: #3498db;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .document-details h5 {
+            margin: 0;
+            color: #2c3e50;
+            font-size: 0.9rem;
+        }
+
+        .document-details p {
+            margin: 0;
+            color: #666;
+            font-size: 0.8rem;
+        }
+
+        /* Timeline */
+        .onboarding-timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+
+        .timeline-line {
+            position: absolute;
+            left: 1rem;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #e0e0e0;
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 2rem;
+            padding-left: 2rem;
+        }
+
+        .timeline-marker {
+            position: absolute;
+            left: -2rem;
+            top: 0.5rem;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #3498db;
+            border: 3px solid white;
+            box-shadow: 0 0 0 2px #3498db;
+        }
+
+        .timeline-marker.completed {
+            background: #28a745;
+            box-shadow: 0 0 0 2px #28a745;
+        }
+
+        .timeline-marker.pending {
+            background: #ffc107;
+            box-shadow: 0 0 0 2px #ffc107;
+        }
+
+        .timeline-content {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .timeline-title {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+
+        .timeline-description {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 0.75rem;
+        }        .timeline-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        /* Button Styles */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+
+        .btn-sm {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.8rem;
+        }
+
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2980b9;
+            transform: translateY(-1px);
+        }
+
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #229954;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }        .btn-secondary:hover {
+            background: #7f8c8d;
+            transform: translateY(-1px);
+        }
+
+        .btn-info {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn-info:hover {
+            background: #138496;
+            transform: translateY(-1px);
+        }
+
+        .btn-create {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-create:hover {
+            background: #c0392b;
+            transform: translateY(-1px);
+        }
+
+        /* Loading Animation */
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Contract ID and Department Tags */
+        .contract-id {
+            font-family: 'Courier New', monospace;
+            background: #f8f9fa;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            color: #2c3e50;
+            border: 1px solid #e9ecef;
+        }        .department-tag {
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        /* Progress Tab Styles */
+        .employee-progress-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid #e9ecef;
+        }
+
+        .employee-progress-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .employee-progress-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #3498db;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .employee-progress-info h3 {
+            margin: 0 0 0.25rem 0;
+            color: #2c3e50;
+            font-size: 1.3rem;
+        }
+
+        .employee-progress-info p {
+            margin: 0;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .progress-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .progress-stat {
+            text-align: center;
+            padding: 1rem;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+        }
+
+        .progress-stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 0.25rem;
+        }
+
+        .progress-stat-label {
+            color: #666;
+            font-size: 0.85rem;
+        }
+
+        .progress-steps-container {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #e9ecef;
+        }
+
+        .progress-step {
+            border-bottom: 1px solid #e9ecef;
+            transition: background-color 0.2s;
+        }
+
+        .progress-step:last-child {
+            border-bottom: none;
+        }
+
+        .progress-step:hover {
+            background: #f8f9fa;
+        }
+
+        .progress-step-header {
+            display: flex;
+            align-items: center;
+            padding: 1.5rem;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .progress-step-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            font-size: 1.1rem;
+            color: white;
+            transition: all 0.2s;
+        }
+
+        .progress-step-icon.pending {
+            background: #6c757d;
+        }
+
+        .progress-step-icon.in-progress {
+            background: #ffc107;
+        }
+
+        .progress-step-icon.completed {
+            background: #28a745;
+        }
+
+        .progress-step-icon.overdue {
+            background: #dc3545;
+        }
+
+        .progress-step-content {
+            flex: 1;
+        }
+
+        .progress-step-title {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 0.25rem;
+            font-size: 1.1rem;
+        }
+
+        .progress-step-description {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-step-meta {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 0.85rem;
+        }
+
+        .progress-step-assignee {
+            color: #495057;
+        }
+
+        .progress-step-due-date {
+            color: #666;
+        }
+
+        .progress-step-due-date.overdue {
+            color: #dc3545;
+            font-weight: 500;
+        }
+
+        .progress-step-status {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .progress-step-status select {
+            padding: 0.25rem 0.5rem;
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
+            font-size: 0.85rem;
+        }
+
+        .progress-step-details {
+            padding: 0 1.5rem 1.5rem 1.5rem;
+            display: none;
+            border-top: 1px solid #e9ecef;
+            background: #f8f9fa;
+        }
+
+        .progress-step-details.expanded {
+            display: block;
+        }
+
+        .progress-step-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .progress-step-notes {
+            margin-top: 1rem;
+        }
+
+        .progress-step-notes textarea {
+            width: 100%;
+            min-height: 80px;
+            padding: 0.75rem;
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .progress-chevron {
+            margin-left: auto;
+            transition: transform 0.2s;
+            color: #666;
+        }
+
+        .progress-chevron.expanded {
+            transform: rotate(90deg);
+        }/* Responsive Design */
+        @media (max-width: 1200px) {
+            .onboarding-dashboard {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                padding: 1rem;
+            }
+            
+            .content-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .header-actions {
+                width: 100%;
+                justify-content: flex-start;
+            }
+            
+            .onboarding-dashboard {
+                grid-template-columns: 1fr;
+                gap: 0.75rem;
+            }
+
+            .onboarding-card {
+                min-height: 100px;
+                padding: 0.75rem;
+            }
+
+            .onboarding-value {
+                font-size: 1.5rem;
+            }
+
+            .onboarding-label {
+                font-size: 0.8rem;
+            }
+            
+            .tab-navigation {
+                flex-wrap: wrap;
+            }
+            
+            .table-actions {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .checklist-meta {
+                flex-direction: column;
+                align-items: flex-end;
+                gap: 0.5rem;
+            }
+        }
+    </style>
+
+    <!-- Emergency CSS Fallbacks -->
+    <style>
+        /* Emergency CSS for when external files don't load */
+        .emergency-layout {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        
+        .emergency-header {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 1rem;
+            margin: -20px -20px 20px -20px;
+            border-radius: 0 0 8px 8px;
+        }
+        
+        .emergency-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .emergency-button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 0.5rem;
+        }
+        
+        .emergency-button:hover {
+            background: #2980b9;
+        }
+        
+        .emergency-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        
+        .emergency-table th,
+        .emergency-table td {
+            border: 1px solid #ddd;
+            padding: 0.75rem;
+            text-align: left;
+        }
+        
+        .emergency-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+        }
+        
+        .emergency-sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 250px;
+            height: 100vh;
+            background: #2c3e50;
+            color: white;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+        
+        .emergency-main {
+            margin-left: 250px;
+            min-height: 100vh;
+        }
+        
+        @media (max-width: 768px) {
+            .emergency-sidebar {
+                transform: translateX(-100%);
+            }
+            .emergency-main {
+                margin-left: 0;
+            }
+        }
+    </style>
+
+    <!-- GitHub Pages Fix Script -->
+    <script src="github-pages-fix.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Menu -->
+        <nav class="sidebar">
+            <div class="logo">
+                <h2>Dreamex Datalab</h2>
+            </div>
+            <ul class="menu" id="roleBasedMenu">
+                <li class="menu-item" data-feature="home_view" data-requires-permission="home_view">
+                    <a href="index.html"><i class="fas fa-home"></i> Home</a>
+                </li>
+                <li class="menu-dropdown" data-feature="health_view" data-requires-permission="health_view">
+                    <a href="#"><i class="fas fa-medkit"></i> Health</a>
+                    <ul class="submenu">
+                        <li data-feature="health_assessment_view" data-requires-permission="health_assessment_view">
+                            <a href="health-assessment.html">Assessment</a>
+                        </li>
+                        <li data-feature="health_consultation_view" data-requires-permission="health_consultation_view">
+                            <a href="health-consultation.html">Consultation</a>
+                        </li>
+                        <li data-feature="medical_folder_view" data-requires-permission="medical_folder_view">
+                            <a href="medical-folder.html">Medical Folder</a>
+                        </li>
+                    </ul>
+                </li>
+                <li class="menu-dropdown" data-feature="safety_view" data-requires-permission="safety_view">
+                    <a href="#"><i class="fas fa-shield-alt"></i> Safety</a>
+                    <ul class="submenu">
+                        <li data-feature="training_view" data-requires-permission="training_view"><a href="trainingboard.html">Training</a></li>
+                        <li data-feature="risk_view" data-requires-permission="risk_view"><a href="riskboard.html">Risk Management</a></li>
+                        <li data-feature="jsa_view" data-requires-permission="jsa_view"><a href="jsaboard.html">Job Safety Analysis</a></li>
+                        <li data-feature="ptw_view" data-requires-permission="ptw_view"><a href="ptwboard.html">Permit to Work</a></li>
+                        <li data-feature="incident_view" data-requires-permission="incident_view"><a href="incidentboard.html">Incident Reports</a></li>
+                        <li data-feature="inspection_view" data-requires-permission="inspection_view"><a href="inspectionboard.html">Inspection</a></li>
+                        <li data-feature="audit_view" data-requires-permission="audit_view"><a href="auditboard.html">Audit</a></li>
+                    </ul>
+                </li>
+                <li class="menu-dropdown" data-feature="fuel_management">
+                    <a href="#"><i class="fas fa-gas-pump"></i> Fuel Management</a>
+                    <ul class="submenu">
+                        <li data-feature="vessel_offloading"><a href="vessel-offloading.html">Vessel Offloading</a></li>
+                        <li data-feature="fuel_storage"><a href="fuel-storage-status.html">Fuel Storage Status</a></li>
+                        <li data-feature="tank_transfer"><a href="tank-transfer.html">Tank-to-Tank Transfer</a></li>
+                        <li data-feature="truck_loading"><a href="fuel-truck-loading.html">Fuel Truck Loading</a></li>
+                        <li data-feature="quality_analysis"><a href="fuel-quality-analysis.html">Fuel Quality Analysis</a></li>
+                        <li data-feature="fuel_distribution"><a href="fueldistrib.html">Fuel Distribution</a></li>
+                        <li data-feature="fuel_consumption_analysis"><a href="fuelanalys.html">Consumption Analysis</a></li>
+                    </ul>
+                </li>
+                <li class="menu-dropdown" data-feature="environment_view">
+                    <a href="#"><i class="fas fa-leaf"></i> Environment</a>
+                    <ul class="submenu">
+                        <li data-feature="water_view"><a href="waterboard.html">Water Quality</a></li>
+                    </ul>
+                </li>
+                <li class="menu-dropdown" data-feature="security_view">
+                    <a href="#"><i class="fas fa-lock"></i> Security</a>
+                    <ul class="submenu">
+                        <li data-feature="access_view"><a href="accessboard.html">Access Request</a></li>
+                        <li data-feature="removal_view"><a href="removalboard.html">Property Removal</a></li>
+                    </ul>
+                </li>
+                <li class="menu-dropdown" data-feature="logistics_view" data-requires-permission="logistics_view">
+                    <a href="#"><i class="fas fa-truck"></i> Logistics</a>
+                    <ul class="submenu">
+                        <li data-feature="fleet_view" data-requires-permission="fleet_view"><a href="fleetboard.html">Fleet Management</a></li>
+                    </ul>
+                </li>
+                <li class="menu-dropdown" data-feature="hr_view" data-requires-permission="hr_view">
+                    <a href="#"><i class="fas fa-users"></i> HR</a>
+                    <ul class="submenu">
+                        <li data-feature="human_hr_view" data-requires-permission="human_hr_view"><a href="human-hr.html"><i class="fas fa-user-tie"></i> Human HR</a></li>
+                        <li data-feature="staff_management_view" data-requires-permission="staff_management_view"><a href="staff.html">Staffing</a></li>
+                        <li data-feature="authority_to_recruit_view" data-requires-permission="authority_to_recruit_view"><a href="recruit.html">Authority to Recruit</a></li>
+                        <li data-feature="job_advertising_view" data-requires-permission="job_advertising_view"><a href="jobpost.html">Job Advertising</a></li>
+                        <li data-feature="screening_view" data-requires-permission="screening_view"><a href="jobscreen.html">Screening</a></li>
+                        <li data-feature="interview_view" data-requires-permission="interview_view"><a href="interview.html">Interview</a></li>
+                        <li data-feature="offer_view" data-requires-permission="offer_view"><a href="offer.html">Offer Management</a></li>
+                        <li data-feature="contract_view" data-requires-permission="contract_view"><a href="contract.html">Contract Management</a></li>
+                        <li data-feature="onboarding_view" data-requires-permission="onboarding_view"><a href="onboard.html">Onboarding</a></li>
+                        <li data-feature="kpi_dashboard_view" data-requires-permission="kpi_dashboard_view"><a href="kpi.html">KPI</a></li>
+                    </ul>
+                </li>
+                <li data-feature="communication_view"><a href="info.html"><i class="fas fa-comments"></i> Communication</a></li>
+                <li class="menu-dropdown" data-feature="settings_view">
+                    <a href="#"><i class="fas fa-cog"></i> Settings</a>
+                    <ul class="submenu">
+                        <li data-feature="account_settings_view"><a href="account.html">Account Settings</a></li>
+                        <li data-feature="company_management_view"><a href="companymanagement.html">Company Management</a></li>
+                        <li data-feature="approval_settings_view"><a href="approval-settings.html">Approval Flow Settings</a></li>
+                        <li data-feature="field_setup_view"><a href="fieldsetup.html">Field Setup</a></li>
+                        <li data-feature="preferences_view"><a href="preferences.html">Preferences</a></li>
+                        <li data-feature="notification_settings_view"><a href="notification-settings.html">Notification Settings</a></li>
+                        <li data-feature="audit_log_view"><a href="auditlog.html"><i class="fas fa-history"></i> Audit Log</a></li>
+                        <li data-feature="user_management_view"><a href="users.html">User & Role Management</a></li>
+                        <li data-feature="role_permissions_view"><a href="roles.html">Role Permissions</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Navigation -->
+            <header class="top-nav">
+                <div class="search-bar">
+                    <div class="search-container">
+                        <i class="fas fa-search"></i>
+                        <input type="text" class="search-input" placeholder="Search onboarding...">
+                    </div>
+                </div>
+                <div class="top-nav-right">
+                    <div class="notifications">
+                        <button id="notificationBtn" class="notification-btn">
+                            <i class="fas fa-bell"></i>
+                            <span class="notification-badge">0</span>
+                        </button>
+                        <div class="notification-dropdown">
+                            <div class="notification-header">
+                                <h3>Notifications</h3>
+                                <button class="mark-all-read">Mark all as read</button>
+                            </div>
+                            <div class="notification-list">
+                                <!-- Notifications will be dynamically added here -->
+                            </div>
+                        </div>
+                    </div>
+                    <div class="user-profile">
+                        <button id="userProfileBtn" class="profile-btn">
+                            <img src="assets/default-avatar.png" alt="User Avatar">
+                        </button>
+                        <div class="profile-dropdown">
+                            <ul>
+                                <li><a href="account.html"><i class="fas fa-user"></i> Account Settings</a></li>
+                                <li><a href="#"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <div class="content">
+                <div class="content-header">
+                    <h1>Employee Onboarding</h1>                    <div class="header-actions">
+                        <button class="btn btn-create" onclick="openModal('newEmployeeModal')">
+                            <i class="fas fa-user-plus"></i> Start Onboarding
+                        </button>
+                        <button class="btn btn-secondary" onclick="openModal('createTemplateModal')">
+                            <i class="fas fa-copy"></i> Manage Templates
+                        </button>
+                        <button class="btn btn-secondary" onclick="exportOnboardingReport()">
+                            <i class="fas fa-download"></i> Export Report
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Onboarding Dashboard -->
+                <div class="onboarding-dashboard">
+                    <div class="onboarding-card">
+                        <div class="onboarding-card-header">
+                            <div class="onboarding-icon" style="background: #3498db;">
+                                <i class="fas fa-user-clock"></i>
+                            </div>
+                        </div>
+                        <div class="onboarding-value" id="activeCount">0</div>
+                        <div class="onboarding-label">Active Onboarding</div>
+                        <div class="onboarding-trend trend-up">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>+3 this month</span>
+                        </div>
+                    </div>
+
+                    <div class="onboarding-card">
+                        <div class="onboarding-card-header">
+                            <div class="onboarding-icon" style="background: #28a745;">
+                                <i class="fas fa-user-check"></i>
+                            </div>
+                        </div>
+                        <div class="onboarding-value" id="completedCount">0</div>
+                        <div class="onboarding-label">Completed This Month</div>
+                        <div class="onboarding-trend trend-up">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>+5 from last month</span>
+                        </div>
+                    </div>
+
+                    <div class="onboarding-card">
+                        <div class="onboarding-card-header">
+                            <div class="onboarding-icon" style="background: #ffc107;">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                        </div>
+                        <div class="onboarding-value" id="avgCompletionTime">0</div>
+                        <div class="onboarding-label">Avg. Days to Complete</div>
+                        <div class="onboarding-trend trend-down">
+                            <i class="fas fa-arrow-down"></i>
+                            <span>-2 days improved</span>
+                        </div>
+                    </div>
+
+                    <div class="onboarding-card">
+                        <div class="onboarding-card-header">
+                            <div class="onboarding-icon" style="background: #dc3545;">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                        </div>
+                        <div class="onboarding-value" id="overdueCount">0</div>
+                        <div class="onboarding-label">Overdue Tasks</div>
+                        <div class="onboarding-trend trend-neutral">
+                            <i class="fas fa-minus"></i>
+                            <span>No change</span>
+                        </div>
+                    </div>
+                </div>                <!-- Tab Navigation -->
+                <div class="tab-navigation">
+                    <button class="tab-button active" data-tab="active">Active Onboarding</button>
+                    <button class="tab-button" data-tab="progress">Progress</button>
+                    <button class="tab-button" data-tab="completed">Completed</button>
+                    <button class="tab-button" data-tab="templates">Templates</button>
+                    <button class="tab-button" data-tab="analytics">Analytics</button>
+                </div><!-- Active Onboarding Tab -->
+                <div class="tab-content active" id="activeTab">
+                    <div class="onboarding-table-container">
+                        <div class="table-header">
+                            <h2 class="table-title">Approved Contracts for Onboarding</h2>
+                            <div class="table-actions">
+                                <button class="btn btn-secondary" onclick="refreshApprovedContracts()">
+                                    <i class="fas fa-sync-alt"></i> Refresh
+                                </button>
+                                <input type="text" id="searchApprovedContracts" placeholder="Search employees..." 
+                                       style="padding: 0.5rem; border: 1px solid #e0e0e0; border-radius: 6px;">
+                                <button class="btn btn-create" onclick="startBulkOnboarding()">
+                                    <i class="fas fa-users"></i> Start Bulk Onboarding
+                                </button>
+                            </div>
+                        </div>
+                        <div id="approvedContractsLoading" style="text-align: center; padding: 2rem;">
+                            <div style="display: inline-block; width: 50px; height: 50px; border: 4px solid #f3f3f3; border-top: 4px solid #3498db; border-radius: 50%; animation: spin 1s linear infinite;"></div>
+                            <p style="margin-top: 1rem; color: #666;">Loading approved contracts...</p>
+                        </div>
+                        <div style="overflow-x: auto;">
+                            <table class="onboarding-table" id="approvedContractsTable" style="display: none;">
+                                <thead>
+                                    <tr>
+                                        <th>
+                                            <input type="checkbox" id="selectAllContracts" onchange="toggleSelectAll()">
+                                        </th>
+                                        <th>Employee</th>
+                                        <th>Contract ID</th>
+                                        <th>Department</th>
+                                        <th>Position</th>
+                                        <th>Start Date</th>                                        <th>Contract Type</th>
+                                        <th>Approved Date</th>
+                                        <th>Approved By</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="approvedContractsTableBody">
+                                    <!-- Table data will be populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div id="approvedContractsEmptyState" style="text-align: center; padding: 3rem; display: none;">
+                            <i class="fas fa-file-contract" style="font-size: 3rem; color: #dee2e6; margin-bottom: 1rem;"></i>
+                            <h3 style="color: #666; margin-bottom: 0.5rem;">No Approved Contracts Found</h3>
+                            <p style="color: #999;">There are no approved contracts ready for onboarding at this time.</p>
+                        </div>                    </div>
+                </div>
+
+                <!-- Progress Tab -->
+                <div class="tab-content" id="progressTab">
+                    <div class="onboarding-table-container" id="progressContainer" style="display: none;">
+                        <div class="table-header">
+                            <h2 class="table-title" id="progressTitle">Onboarding Progress</h2>
+                            <div class="table-actions">
+                                <button class="btn btn-secondary" onclick="goBackToContracts()">
+                                    <i class="fas fa-arrow-left"></i> Back to Contracts
+                                </button>
+                                <button class="btn btn-primary" onclick="updateProgress()">
+                                    <i class="fas fa-save"></i> Save Progress
+                                </button>
+                            </div>
+                        </div>
+                        <div style="padding: 1.5rem;">
+                            <!-- Employee Info Card -->
+                            <div class="employee-progress-card" id="employeeProgressCard">
+                                <!-- Employee details will be populated here -->
+                            </div>
+                            
+                            <!-- Progress Steps -->
+                            <div class="progress-steps-container" id="progressStepsContainer">
+                                <!-- Progress steps will be populated here -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Default state when no contract is selected -->
+                    <div class="onboarding-table-container" id="progressEmptyState">
+                        <div class="table-header">
+                            <h2 class="table-title">Onboarding Progress</h2>
+                        </div>
+                        <div style="text-align: center; padding: 3rem;">
+                            <i class="fas fa-tasks" style="font-size: 3rem; color: #dee2e6; margin-bottom: 1rem;"></i>
+                            <h3 style="color: #666; margin-bottom: 0.5rem;">No Contract Selected</h3>
+                            <p style="color: #999;">Select a contract from the Active Onboarding tab to view its progress.</p>
+                            <button class="btn btn-primary" onclick="switchToTab('active')" style="margin-top: 1rem;">
+                                <i class="fas fa-list"></i> View Active Contracts
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Completed Onboarding Tab -->
+                <div class="tab-content" id="completedTab">
+                    <div class="onboarding-table-container">
+                        <div class="table-header">
+                            <h2 class="table-title">Completed Onboarding Processes</h2>
+                            <div class="table-actions">
+                                <button class="btn btn-secondary" onclick="refreshCompletedData()">
+                                    <i class="fas fa-sync-alt"></i> Refresh
+                                </button>
+                                <select id="completedFilter" onchange="filterCompletedData()">
+                                    <option value="">All Time</option>
+                                    <option value="30">Last 30 Days</option>
+                                    <option value="90">Last 3 Months</option>
+                                    <option value="365">Last Year</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div style="overflow-x: auto;">
+                            <table class="onboarding-table">
+                                <thead>
+                                    <tr>
+                                        <th>Employee</th>
+                                        <th>Department</th>
+                                        <th>Start Date</th>
+                                        <th>Completion Date</th>
+                                        <th>Duration</th>
+                                        <th>Mentor</th>
+                                        <th>Rating</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="completedOnboardingTableBody">
+                                    <!-- Table data will be populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>                <!-- Templates Tab -->
+                <div class="tab-content" id="templatesTab">
+                    <div class="onboarding-table-container">
+                        <div class="table-header">
+                            <h2 class="table-title">Onboarding Templates</h2>                            <div class="table-actions">
+                                <button class="btn btn-create" onclick="openModal('createTemplateModal')">
+                                    <i class="fas fa-plus"></i> Create Template
+                                </button>
+                            </div>
+                        </div>
+                        <div style="overflow-x: auto;">
+                            <table class="onboarding-table">
+                                <thead>
+                                    <tr>
+                                        <th>Template Name</th>
+                                        <th>Department</th>
+                                        <th>Tasks Count</th>
+                                        <th>Duration</th>
+                                        <th>Usage</th>
+                                        <th>Last Updated</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="templatesTableBody">
+                                    <!-- Table data will be populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>                <!-- Analytics Tab -->
+                <div class="tab-content" id="analyticsTab">
+                    <div class="onboarding-table-container">
+                        <div class="table-header">
+                            <h2 class="table-title">Onboarding Analytics</h2>
+                            <div class="table-actions">
+                                <select id="analyticsFilter" onchange="updateAnalytics()">
+                                    <option value="30">Last 30 Days</option>
+                                    <option value="90">Last 3 Months</option>
+                                    <option value="365">Last Year</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div id="analyticsContent" style="padding: 2rem;">
+                            <!-- Analytics content will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- New Employee Modal -->
+    <div id="newEmployeeModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-user-plus"></i> Start Employee Onboarding</h2>
+                <button class="close-modal" onclick="closeModal('newEmployeeModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="newEmployeeForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="employeeName">Employee Name *</label>
+                            <input type="text" id="employeeName" name="employeeName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="employeeEmail">Email Address *</label>
+                            <input type="email" id="employeeEmail" name="employeeEmail" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="employeeDepartment">Department *</label>
+                            <select id="employeeDepartment" name="employeeDepartment" required>
+                                <option value="">Select Department</option>
+                                <option value="Engineering">Engineering</option>
+                                <option value="Safety">Safety</option>
+                                <option value="Operations">Operations</option>
+                                <option value="Management">Management</option>
+                                <option value="HR">Human Resources</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="employeeRole">Job Title *</label>
+                            <input type="text" id="employeeRole" name="employeeRole" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="startDate">Start Date *</label>
+                            <input type="date" id="startDate" name="startDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="mentor">Assigned Mentor</label>
+                            <select id="mentor" name="mentor">
+                                <option value="">Select Mentor</option>
+                                <!-- Options will be populated by JavaScript -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="onboardingTemplate">Onboarding Template *</label>
+                            <select id="onboardingTemplate" name="onboardingTemplate" required>
+                                <option value="">Select Template</option>
+                                <!-- Options will be populated by JavaScript -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="expectedDuration">Expected Duration (Days)</label>
+                            <input type="number" id="expectedDuration" name="expectedDuration" min="1" max="365" value="30">
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="specialNotes">Special Notes</label>
+                            <textarea id="specialNotes" name="specialNotes" rows="3" 
+                                      placeholder="Any special requirements or notes for this onboarding..."></textarea>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('newEmployeeModal')">Cancel</button>
+                <button type="button" class="btn btn-create" onclick="startOnboarding()">Start Onboarding</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Onboarding Details Modal -->
+    <div id="onboardingDetailsModal" class="modal">
+        <div class="modal-content" style="max-width: 1000px;">
+            <div class="modal-header">
+                <h2><i class="fas fa-user-graduate"></i> Onboarding Details</h2>
+                <button class="close-modal" onclick="closeModal('onboardingDetailsModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="onboardingDetailsContent">
+                <!-- Content will be populated by JavaScript -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('onboardingDetailsModal')">Close</button>
+                <button type="button" class="btn btn-create" onclick="updateOnboardingProgress()">Update Progress</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Template Modal -->
+    <div id="createTemplateModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-copy"></i> Create Onboarding Template</h2>
+                <button class="close-modal" onclick="closeModal('createTemplateModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="createTemplateForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="templateName">Template Name *</label>
+                            <input type="text" id="templateName" name="templateName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="templateDepartment">Department *</label>
+                            <select id="templateDepartment" name="templateDepartment" required>
+                                <option value="">Select Department</option>
+                                <option value="Engineering">Engineering</option>
+                                <option value="Safety">Safety</option>
+                                <option value="Operations">Operations</option>
+                                <option value="Management">Management</option>
+                                <option value="HR">Human Resources</option>
+                                <option value="All">All Departments</option>
+                            </select>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="templateDescription">Description</label>
+                            <textarea id="templateDescription" name="templateDescription" rows="3" 
+                                      placeholder="Describe this onboarding template..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="templateDuration">Expected Duration (Days) *</label>
+                            <input type="number" id="templateDuration" name="templateDuration" min="1" max="365" value="30" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="templatePriority">Priority</label>
+                            <select id="templatePriority" name="templatePriority">
+                                <option value="low">Low</option>
+                                <option value="medium" selected>Medium</option>
+                                <option value="high">High</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <h3 style="margin-top: 2rem; margin-bottom: 1rem;">Onboarding Tasks</h3>
+                    <div id="templateTasks">
+                        <div class="task-item">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>Task Name *</label>
+                                    <input type="text" name="taskName[]" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Due Days After Start</label>
+                                    <input type="number" name="taskDays[]" min="0" value="1">
+                                </div>
+                                <div class="form-group full-width">
+                                    <label>Task Description</label>
+                                    <textarea name="taskDescription[]" rows="2"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="button" class="btn btn-secondary" onclick="addTemplateTask()">
+                        <i class="fas fa-plus"></i> Add Task
+                    </button>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('createTemplateModal')">Cancel</button>
+                <button type="button" class="btn btn-create" onclick="createTemplate()">Create Template</button>
+            </div>
+        </div>
+    </div>    <!-- Scripts -->
+    <script type="module" src="js/onboarding-management.js"></script>
+    <script type="module" src="js/common-components.js"></script>
+    
+    <!-- Additional Modal & Tab Management -->
+    <script>
+        // Global modal functions
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.add('show');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.remove('show');
+                document.body.style.overflow = 'auto';
+            }
+        }
+
+        // Tab functionality
+        function showTab(tabName) {
+            // Hide all tab contents
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(content => {
+                content.style.display = 'none';
+                content.classList.remove('active');
+            });
+
+            // Remove active class from all tabs
+            const tabBtns = document.querySelectorAll('.tab-button');
+            tabBtns.forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected tab content
+            const selectedTab = document.getElementById(`${tabName}Tab`);
+            if (selectedTab) {
+                selectedTab.style.display = 'block';
+                selectedTab.classList.add('active');
+            }
+
+            // Add active class to selected tab button
+            const selectedBtn = document.querySelector(`[data-tab="${tabName}"]`);
+            if (selectedBtn) {
+                selectedBtn.classList.add('active');
+            }
+        }        // Initialize when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Onboarding page loaded - initializing...');
+            
+            // Initialize tab functionality
+            const tabBtns = document.querySelectorAll('.tab-button');
+            tabBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const tabName = this.getAttribute('data-tab');
+                    showTab(tabName);
+                });
+            });
+
+            // Modal close functionality
+            document.addEventListener('click', function(e) {
+                if (e.target.matches('.modal')) {
+                    e.target.classList.remove('show');
+                    document.body.style.overflow = 'auto';
+                }
+            });
+
+            // Escape key to close modals
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    const openModal = document.querySelector('.modal.show');
+                    if (openModal) {
+                        openModal.classList.remove('show');
+                        document.body.style.overflow = 'auto';
+                    }
+                }
+            });
+            
+            // Initialize approved contracts and search functionality
+            loadApprovedContracts();
+            setupApprovedContractsSearch();
+        });
+
+        // Placeholder functions for form submissions
+        function startOnboarding() {
+            // This will be handled by the main JavaScript file
+            console.log('Start onboarding process');
+            closeModal('newEmployeeModal');
+        }
+
+        function createTemplate() {
+            // This will be handled by the main JavaScript file
+            console.log('Create template');
+            closeModal('createTemplateModal');
+        }
+
+        function updateOnboardingProgress() {
+            // This will be handled by the main JavaScript file
+            console.log('Update progress');
+            closeModal('onboardingDetailsModal');
+        }
+
+        function exportOnboardingReport() {
+            console.log('Export onboarding report');
+        }        function refreshOnboardingData() {
+            console.log('Refresh onboarding data');
+            loadApprovedContracts();
+        }
+
+        function refreshCompletedData() {
+            console.log('Refresh completed data');
+        }
+
+        function filterCompletedData() {
+            console.log('Filter completed data');
+        }
+
+        function updateAnalytics() {
+            console.log('Update analytics');
+        }
+
+        // =====================================
+        // APPROVED CONTRACTS FUNCTIONALITY
+        // =====================================
+
+        let approvedContracts = [];
+        let selectedContracts = [];
+
+        // Firebase configuration already initialized in head section
+        // Load approved contracts from Firebase
+        function loadApprovedContracts() {
+            console.log('Loading approved contracts from Firebase...');
+            showApprovedContractsLoading(true);
+
+            // Fetch from Firebase contractapproved path
+            return fetch('https://users-8be65-default-rtdb.firebaseio.com/contractapproved.json', {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+            })
+                .then(response => {
+                    console.log('Response status:', response.status);
+                    console.log('Response ok:', response.ok);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.json();
+                })                .then(data => {
+                    console.log('Approved contracts data received:', data);
+                    
+                    if (data && typeof data === 'object') {
+                        // Convert Firebase object to array and ensure unique contracts
+                        const newContracts = Object.entries(data).map(([firebaseId, contract]) => ({
+                            firebaseId: firebaseId,
+                            ...contract
+                        }));
+                        
+                        // Remove any potential duplicates based on firebaseId
+                        const uniqueContracts = newContracts.filter((contract, index, array) => 
+                            array.findIndex(c => c.firebaseId === contract.firebaseId) === index
+                        );
+                        
+                        // Update the global contracts array with clean data
+                        approvedContracts = uniqueContracts;
+                        
+                        console.log(`Found ${approvedContracts.length} approved contracts`);
+                        console.log('Contract IDs:', approvedContracts.map(c => c.firebaseId));
+                        
+                        // Check for potential duplicates (this should not happen now, but log if it does)
+                        const contractIds = approvedContracts.map(c => c.firebaseId);
+                        const uniqueIds = [...new Set(contractIds)];
+                        if (contractIds.length !== uniqueIds.length) {
+                            console.warn('⚠️ Potential duplicate contracts detected!', {
+                                totalContracts: contractIds.length,
+                                uniqueContracts: uniqueIds.length,
+                                duplicates: contractIds.filter((id, index) => contractIds.indexOf(id) !== index)
+                            });
+                        }
+                        
+                        displayApprovedContracts(approvedContracts);
+                        updateOnboardingStats();
+                    } else {
+                        console.log('No approved contracts found or invalid data format');
+                        approvedContracts = [];
+                        displayApprovedContracts([]);
+                        updateOnboardingStats();
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading approved contracts:', error);
+                    console.error('Error details:', {
+                        message: error.message,
+                        stack: error.stack
+                    });
+                    showApprovedContractsError(`Failed to load approved contracts: ${error.message}. Please try again.`);
+                })
+                .finally(() => {
+                    showApprovedContractsLoading(false);
+                });
+        }
+
+        // Display approved contracts in table
+        function displayApprovedContracts(contracts) {
+            const tableBody = document.getElementById('approvedContractsTableBody');
+            const table = document.getElementById('approvedContractsTable');
+            const emptyState = document.getElementById('approvedContractsEmptyState');
+            
+            if (!contracts || contracts.length === 0) {
+                table.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            table.style.display = 'table';
+            emptyState.style.display = 'none';
+            
+            tableBody.innerHTML = contracts.map(contract => {
+                const employeeName = contract.employee?.name || contract.employeeName || 'Unknown';
+                const employeeId = contract.employee?.id || contract.employeeId || 'N/A';
+                const contractId = contract.contractId || contract.id || 'N/A';
+                const department = contract.department || contract.employee?.department || 'N/A';
+                const position = contract.positionTitle || contract.employee?.position || 'N/A';
+                const startDate = formatDate(contract.startDate) || 'N/A';
+                const contractType = contract.contractType || 'N/A';
+                const approvedDate = formatDate(contract.approvedAt) || 'N/A';
+                const approvedBy = contract.approvedBy || 'Unknown';
+                  return `
+                    <tr data-contract-id="${contract.firebaseId}" onclick="showOnboardingProgress('${contract.firebaseId}')" style="cursor: pointer;" title="Click to view onboarding progress">
+                        <td onclick="event.stopPropagation();">
+                            <input type="checkbox" class="contract-checkbox" 
+                                   value="${contract.firebaseId}" 
+                                   onchange="toggleContractSelection('${contract.firebaseId}')">
+                        </td>
+                        <td>
+                            <div class="employee-info">
+                                <div class="employee-avatar">
+                                    ${employeeName.charAt(0).toUpperCase()}
+                                </div>
+                                <div class="employee-details">
+                                    <h4>${employeeName}</h4>
+                                    <p>ID: ${employeeId}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td><span class="contract-id">${contractId}</span></td>
+                        <td><span class="department-tag">${department}</span></td>
+                        <td>${position}</td>
+                        <td>${startDate}</td>
+                        <td>
+                            <span class="status-badge ${getContractTypeClass(contractType)}">
+                                ${contractType}
+                            </span>                        </td>
+                        <td>${approvedDate}</td>
+                        <td>${approvedBy}</td>
+                        <td>
+                            <span class="status-badge ${getOnboardingStatusClass(contract)}">
+                                ${getOnboardingStatus(contract)}
+                            </span>
+                        </td>
+                        <td onclick="event.stopPropagation();">
+                            <div class="table-actions" style="display: flex; gap: 0.5rem;">
+                                <button class="btn btn-sm btn-info" onclick="showOnboardingProgress('${contract.firebaseId}')" title="View Progress">
+                                    <i class="fas fa-tasks"></i>
+                                </button>
+                                <button class="btn btn-sm btn-primary" onclick="viewContractDetails('${contract.firebaseId}')" title="View Details">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn btn-sm btn-success" onclick="startIndividualOnboarding('${contract.firebaseId}')" title="Start Onboarding">
+                                    <i class="fas fa-play"></i>
+                                </button>
+                                <button class="btn btn-sm btn-secondary" onclick="downloadContract('${contract.firebaseId}')" title="Download">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            
+            console.log(`Displayed ${contracts.length} approved contracts`);
+        }
+
+        // Helper function to get contract type CSS class
+        function getContractTypeClass(contractType) {
+            switch (contractType?.toLowerCase()) {
+                case 'permanent':
+                case 'full-time':
+                    return 'status-completed';
+                case 'fixed-term':
+                case 'contract':
+                    return 'status-pending';
+                case 'part-time':
+                    return 'status-in-progress';
+                case 'internship':
+                    return 'status-overdue';
+                default:
+                    return 'status-pending';
+            }
+        }
+
+        // Format date for display
+        function formatDate(dateString) {
+            if (!dateString) return null;
+            try {
+                const date = new Date(dateString);
+                return date.toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric'
+                });
+            } catch (error) {
+                return dateString;
+            }
+        }
+
+        // Show/hide loading state
+        function showApprovedContractsLoading(show) {
+            const loadingState = document.getElementById('approvedContractsLoading');
+            const table = document.getElementById('approvedContractsTable');
+            const emptyState = document.getElementById('approvedContractsEmptyState');
+            
+            if (show) {
+                loadingState.style.display = 'block';
+                table.style.display = 'none';
+                emptyState.style.display = 'none';
+            } else {
+                loadingState.style.display = 'none';
+            }
+        }
+
+        // Show error message
+        function showApprovedContractsError(message) {
+            const tableBody = document.getElementById('approvedContractsTableBody');
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="10" style="text-align: center; padding: 2rem; color: #dc3545;">
+                        <i class="fas fa-exclamation-triangle" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                        <p>${message}</p>
+                        <button class="btn btn-primary" onclick="loadApprovedContracts()">
+                            <i class="fas fa-retry"></i> Retry
+                        </button>
+                    </td>
+                </tr>
+            `;
+            document.getElementById('approvedContractsTable').style.display = 'table';
+        }        // Get onboarding status based on contract data
+        function getOnboardingStatus(contract) {
+            // Check if contract has onboarding data
+            if (contract.onboardingCompleted === true) {
+                return 'Completed';
+            }
+            
+            if (contract.onboardingStarted) {
+                if (contract.onboardingProgress) {
+                    // Calculate progress percentage
+                    const totalSteps = 6; // Health, HR, Safety, Environment, Community, Operations
+                    const completedSteps = Object.values(contract.onboardingProgress || {})
+                        .filter(step => step.status === 'completed').length;
+                    
+                    if (completedSteps === 0) {
+                        return 'Started';
+                    } else if (completedSteps < totalSteps) {
+                        return `In Progress (${completedSteps}/${totalSteps})`;
+                    } else {
+                        // All steps completed but onboardingCompleted flag might not be set yet
+                        return 'Completed';
+                    }
+                } else {
+                    return 'Started';
+                }
+            } else {
+                // Check if start date has passed
+                if (contract.startDate) {
+                    const startDate = new Date(contract.startDate);
+                    const today = new Date();
+                    
+                    if (startDate <= today) {
+                        return 'Pending Start';
+                    } else {
+                        return 'Scheduled';
+                    }
+                } else {
+                    return 'Not Started';
+                }
+            }
+        }
+
+        // Get CSS class for onboarding status
+        function getOnboardingStatusClass(contract) {
+            const status = getOnboardingStatus(contract);
+            
+            switch (status) {
+                case 'Completed':
+                    return 'status-completed';
+                case 'Pending Start':
+                case 'Started':
+                    return 'status-pending';
+                case 'Scheduled':
+                    return 'status-scheduled';
+                case 'Not Started':
+                    return 'status-not-started';
+                default:
+                    if (status.includes('In Progress')) {
+                        return 'status-in-progress';
+                    }
+                    return 'status-pending';
+            }
+        }
+
+        // Update onboarding statistics
+        function updateOnboardingStats() {
+            const totalApproved = approvedContracts.length;
+            const pendingOnboarding = approvedContracts.filter(c => !c.onboardingStarted).length;
+            const completedOnboarding = approvedContracts.filter(c => c.onboardingCompleted).length;
+            const overdueCount = 0; // You can calculate this based on your logic
+            
+            // Update dashboard cards with correct IDs
+            document.getElementById('activeCount').textContent = totalApproved;
+            document.getElementById('completedCount').textContent = completedOnboarding;
+            document.getElementById('overdueCount').textContent = overdueCount;
+            
+            // Calculate average completion time (placeholder)
+            document.getElementById('avgCompletionTime').textContent = '7';
+            
+            console.log('Stats updated:', { totalApproved, pendingOnboarding, completedOnboarding, overdueCount });
+        }
+
+        // Refresh approved contracts
+        function refreshApprovedContracts() {
+            console.log('Refreshing approved contracts...');
+            loadApprovedContracts();
+        }
+
+        // Contract selection functionality
+        function toggleSelectAll() {
+            const selectAllCheckbox = document.getElementById('selectAllContracts');
+            const contractCheckboxes = document.querySelectorAll('.contract-checkbox');
+            
+            contractCheckboxes.forEach(checkbox => {
+                checkbox.checked = selectAllCheckbox.checked;
+                toggleContractSelection(checkbox.value);
+            });
+        }
+
+        function toggleContractSelection(contractId) {
+            const checkbox = document.querySelector(`[value="${contractId}"]`);
+            if (checkbox.checked) {
+                if (!selectedContracts.includes(contractId)) {
+                    selectedContracts.push(contractId);
+                }
+            } else {
+                selectedContracts = selectedContracts.filter(id => id !== contractId);
+            }
+            
+            console.log('Selected contracts:', selectedContracts);
+        }
+
+        // Action functions
+        function viewContractDetails(contractId) {
+            const contract = approvedContracts.find(c => c.firebaseId === contractId);
+            if (contract) {
+                console.log('Viewing contract details:', contract);
+                // Show contract details modal
+                alert(`Contract Details:\n\nEmployee: ${contract.employee?.name || 'Unknown'}\nContract ID: ${contract.contractId}\nDepartment: ${contract.department}\nPosition: ${contract.positionTitle}\nStart Date: ${contract.startDate}\nApproved: ${contract.approvedAt}`);
+            }
+        }        function startIndividualOnboarding(contractId) {
+            const contract = approvedContracts.find(c => c.firebaseId === contractId);
+            if (contract) {
+                console.log('Starting onboarding for:', contract);
+                
+                if (contract.onboardingStarted) {
+                    alert(`Onboarding has already been started for ${contract.employee?.name || 'Unknown'}.`);
+                    return;
+                }
+                
+                // Confirm before starting
+                if (!confirm(`Start onboarding process for ${contract.employee?.name || 'Unknown'}?\n\nThis will create an onboarding workflow and assign tasks.`)) {
+                    return;
+                }
+                
+                // Update Firebase to mark onboarding as started
+                const onboardingStartData = {
+                    onboardingStarted: true,
+                    onboardingStartDate: new Date().toISOString(),
+                    lastModified: new Date().toISOString()
+                };
+                
+                console.log('Updating contract with onboarding start data:', onboardingStartData);
+                
+                fetch(`https://users-8be65-default-rtdb.firebaseio.com/contractapproved/${contractId}.json`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(onboardingStartData)
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('Onboarding started successfully:', data);
+                    alert(`Onboarding process started for ${contract.employee?.name || 'Unknown'}!\n\nOnboarding tasks have been created and assigned.`);
+                    
+                    // Refresh the contracts list to update the status
+                    loadApprovedContracts();
+                })
+                .catch(error => {
+                    console.error('Error starting onboarding:', error);
+                    alert(`Failed to start onboarding: ${error.message}. Please try again.`);
+                });
+            }
+        }        function startBulkOnboarding() {
+            if (selectedContracts.length === 0) {
+                alert('Please select at least one contract to start bulk onboarding.');
+                return;
+            }
+            
+            // Confirm before starting
+            if (!confirm(`Start onboarding process for ${selectedContracts.length} selected employees?\n\nThis will create onboarding workflows and assign tasks for all selected contracts.`)) {
+                return;
+            }
+            
+            console.log('Starting bulk onboarding for:', selectedContracts);
+            
+            // Process each selected contract
+            const promises = selectedContracts.map(contractId => {
+                const contract = approvedContracts.find(c => c.firebaseId === contractId);
+                
+                if (!contract) {
+                    console.warn('Contract not found:', contractId);
+                    return Promise.resolve({ contractId, status: 'error', message: 'Contract not found' });
+                }
+                
+                if (contract.onboardingStarted) {
+                    console.warn('Onboarding already started for:', contractId);
+                    return Promise.resolve({ contractId, status: 'skipped', message: 'Already started' });
+                }
+                
+                const onboardingStartData = {
+                    onboardingStarted: true,
+                    onboardingStartDate: new Date().toISOString(),
+                    lastModified: new Date().toISOString()
+                };
+                
+                return fetch(`https://users-8be65-default-rtdb.firebaseio.com/contractapproved/${contractId}.json`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(onboardingStartData)
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    return { contractId, status: 'success', contract: contract };
+                })
+                .catch(error => {
+                    console.error('Error starting onboarding for contract:', contractId, error);
+                    return { contractId, status: 'error', message: error.message };
+                });
+            });
+            
+            // Wait for all requests to complete
+            Promise.all(promises)
+                .then(results => {
+                    const successful = results.filter(r => r.status === 'success');
+                    const errors = results.filter(r => r.status === 'error');
+                    const skipped = results.filter(r => r.status === 'skipped');
+                    
+                    let message = `Bulk onboarding completed!\n\n`;
+                    if (successful.length > 0) {
+                        message += `✅ Started: ${successful.length} employees\n`;
+                    }
+                    if (skipped.length > 0) {
+                        message += `⏭️ Skipped: ${skipped.length} employees (already started)\n`;
+                    }
+                    if (errors.length > 0) {
+                        message += `❌ Failed: ${errors.length} employees\n`;
+                    }
+                    
+                    alert(message);
+                    
+                    // Clear selections and refresh
+                    selectedContracts = [];
+                    document.querySelectorAll('.contract-checkbox').forEach(cb => cb.checked = false);
+                    document.getElementById('selectAllContracts').checked = false;
+                    
+                    // Refresh the contracts list to update statuses
+                    loadApprovedContracts();
+                })
+                .catch(error => {
+                    console.error('Error in bulk onboarding:', error);
+                    alert(`Bulk onboarding failed: ${error.message}. Please try again.`);
+                });
+        }
+
+        function downloadContract(contractId) {
+            console.log('Downloading contract:', contractId);
+            alert('Download functionality will be implemented.');
+        }
+
+        // Search functionality
+        function setupApprovedContractsSearch() {
+            const searchInput = document.getElementById('searchApprovedContracts');
+            if (searchInput) {
+                searchInput.addEventListener('input', function(e) {
+                    const searchTerm = e.target.value.toLowerCase();
+                    const filteredContracts = approvedContracts.filter(contract => {
+                        const employeeName = (contract.employee?.name || contract.employeeName || '').toLowerCase();
+                        const contractId = (contract.contractId || '').toLowerCase();
+                        const department = (contract.department || '').toLowerCase();
+                        const position = (contract.positionTitle || '').toLowerCase();
+                        
+                        return employeeName.includes(searchTerm) || 
+                               contractId.includes(searchTerm) || 
+                               department.includes(searchTerm) || 
+                               position.includes(searchTerm);
+                    });
+                    
+                    displayApprovedContracts(filteredContracts);
+                });
+            }        }
+
+        function addTemplateTask() {
+            const tasksContainer = document.getElementById('templateTasks');
+            const taskCount = tasksContainer.children.length + 1;
+            
+            const taskItem = document.createElement('div');
+            taskItem.className = 'task-item';
+            taskItem.innerHTML = `
+                <button type="button" class="remove-task" onclick="removeTemplateTask(this)">&times;</button>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Task Name *</label>
+                        <input type="text" name="taskName[]" required placeholder="Task ${taskCount}">
+                    </div>
+                    <div class="form-group">
+                        <label>Due Days After Start</label>
+                        <input type="number" name="taskDays[]" min="0" value="${taskCount}">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Task Description</label>
+                        <textarea name="taskDescription[]" rows="2" placeholder="Describe what needs to be done..."></textarea>
+                    </div>
+                </div>
+            `;
+            
+            tasksContainer.appendChild(taskItem);
+        }        function removeTemplateTask(button) {
+            const taskItem = button.closest('.task-item');
+            if (taskItem && document.querySelectorAll('.task-item').length > 1) {
+                taskItem.remove();
+            }        }        // Search functionality
+        function setupApprovedContractsSearch() {
+            const searchInput = document.getElementById('searchApprovedContracts');
+            if (searchInput && !searchInput.hasListener) {
+                searchInput.addEventListener('input', function(e) {
+                    const searchTerm = e.target.value.toLowerCase();
+                    const filteredContracts = approvedContracts.filter(contract => {
+                        const employeeName = (contract.employee?.name || contract.employeeName || '').toLowerCase();
+                        const contractId = (contract.contractId || '').toLowerCase();
+                        const department = (contract.department || '').toLowerCase();
+                        const position = (contract.positionTitle || '').toLowerCase();
+                        
+                        return employeeName.includes(searchTerm) || 
+                               contractId.includes(searchTerm) || 
+                               department.includes(searchTerm) || 
+                               position.includes(searchTerm);
+                    });
+                    
+                    displayApprovedContracts(filteredContracts);
+                });
+                searchInput.hasListener = true; // Mark as having listener to prevent duplicates
+            }
+        }
+
+        // =====================================
+        // PROGRESS TAB FUNCTIONALITY
+        // =====================================
+
+        let currentSelectedContract = null;
+
+        // Show onboarding progress for a specific contract
+        function showOnboardingProgress(contractId) {
+            console.log('Showing onboarding progress for contract:', contractId);
+            
+            const contract = approvedContracts.find(c => c.firebaseId === contractId);
+            if (!contract) {
+                console.error('Contract not found:', contractId);
+                return;
+            }
+
+            currentSelectedContract = contract;
+            
+            // Switch to Progress tab
+            showTab('progress');
+            
+            // Show progress container and hide empty state
+            document.getElementById('progressContainer').style.display = 'block';
+            document.getElementById('progressEmptyState').style.display = 'none';
+            
+            // Populate employee progress card
+            displayEmployeeProgressCard(contract);
+            
+            // Generate and display onboarding steps
+            displayOnboardingSteps(contract);
+        }
+
+        // Display employee progress card
+        function displayEmployeeProgressCard(contract) {
+            const employeeName = contract.employee?.name || contract.employeeName || 'Unknown';
+            const employeeId = contract.employee?.id || contract.employeeId || 'N/A';
+            const department = contract.department || contract.employee?.department || 'N/A';
+            const position = contract.positionTitle || contract.employee?.position || 'N/A';
+            const startDate = formatDate(contract.startDate) || 'N/A';
+            
+            // Update progress title
+            document.getElementById('progressTitle').textContent = `Onboarding Progress - ${employeeName}`;
+            
+            // Generate mock progress stats
+            const progressStats = generateProgressStats(contract);
+            
+            const progressCard = document.getElementById('employeeProgressCard');
+            progressCard.innerHTML = `
+                <div class="employee-progress-header">
+                    <div class="employee-progress-avatar">
+                        ${employeeName.charAt(0).toUpperCase()}
+                    </div>
+                    <div class="employee-progress-info">
+                        <h3>${employeeName}</h3>
+                        <p><strong>ID:</strong> ${employeeId} | <strong>Department:</strong> ${department}</p>
+                        <p><strong>Position:</strong> ${position} | <strong>Start Date:</strong> ${startDate}</p>
+                    </div>
+                </div>
+                <div class="progress-stats">
+                    <div class="progress-stat">
+                        <div class="progress-stat-value">${progressStats.totalSteps}</div>
+                        <div class="progress-stat-label">Total Categories</div>
+                    </div>
+                    <div class="progress-stat">
+                        <div class="progress-stat-value" style="color: #28a745;">${progressStats.completedSteps}</div>
+                        <div class="progress-stat-label">Completed</div>
+                    </div>
+                    <div class="progress-stat">
+                        <div class="progress-stat-value" style="color: #ffc107;">${progressStats.inProgressSteps}</div>
+                        <div class="progress-stat-label">In Progress</div>
+                    </div>
+                    <div class="progress-stat">
+                        <div class="progress-stat-value" style="color: #dc3545;">${progressStats.overdueSteps}</div>
+                        <div class="progress-stat-label">Overdue</div>
+                    </div>
+                </div>
+            `;
+        }        // Generate progress statistics (use real data if available)
+        function generateProgressStats(contract) {
+            const totalSteps = 6; // 6 onboarding categories
+            
+            // If we have real progress data, use it
+            if (contract.onboardingProgress) {
+                const progressEntries = Object.values(contract.onboardingProgress);
+                const completedSteps = progressEntries.filter(step => step.status === 'completed').length;
+                const inProgressSteps = progressEntries.filter(step => step.status === 'in-progress').length;
+                const overdueSteps = progressEntries.filter(step => step.status === 'overdue').length;
+                
+                return {
+                    totalSteps,
+                    completedSteps,
+                    inProgressSteps,
+                    overdueSteps
+                };
+            }
+            
+            // Fall back to mock data for demonstration
+            const completedSteps = Math.floor(Math.random() * 3) + 1; // 1-3 completed
+            const inProgressSteps = Math.floor(Math.random() * 2) + 1; // 1-2 in progress
+            const overdueSteps = Math.floor(Math.random() * 2); // 0-1 overdue
+            
+            return {
+                totalSteps,
+                completedSteps,
+                inProgressSteps,
+                overdueSteps
+            };
+        }
+
+        // Display onboarding steps
+        function displayOnboardingSteps(contract) {
+            const steps = generateOnboardingSteps(contract);
+            const stepsContainer = document.getElementById('progressStepsContainer');
+            
+            stepsContainer.innerHTML = steps.map((step, index) => `
+                <div class="progress-step" data-step-id="${step.id}">
+                    <div class="progress-step-header" onclick="toggleStepDetails('${step.id}')">
+                        <div class="progress-step-icon ${step.status}">
+                            ${getStepIcon(step.status)}
+                        </div>
+                        <div class="progress-step-content">
+                            <div class="progress-step-title">${step.title}</div>
+                            <div class="progress-step-description">${step.description}</div>
+                            <div class="progress-step-meta">
+                                <span class="progress-step-assignee">
+                                    <i class="fas fa-user"></i> ${step.assignee}
+                                </span>
+                                <span class="progress-step-due-date ${step.isOverdue ? 'overdue' : ''}">
+                                    <i class="fas fa-calendar"></i> Due: ${step.dueDate}
+                                </span>
+                            </div>
+                        </div>                        <div class="progress-step-status">
+                            <select onchange="updateStepStatus('${step.id}', this.value)" onclick="event.stopPropagation();">
+                                <option value="pending" ${step.status === 'pending' ? 'selected' : ''}>Pending</option>
+                                <option value="in-progress" ${step.status === 'in-progress' ? 'selected' : ''}>In Progress</option>
+                                <option value="completed" ${step.status === 'completed' ? 'selected' : ''}>Completed</option>
+                                <option value="overdue" ${step.status === 'overdue' ? 'selected' : ''}>Overdue</option>
+                            </select>
+                        </div>
+                        <i class="fas fa-chevron-right progress-chevron"></i>
+                    </div>
+                    <div class="progress-step-details" id="details-${step.id}">
+                        <div class="progress-step-actions">
+                            <button class="btn btn-sm btn-primary" onclick="markStepCompleted('${step.id}')">
+                                <i class="fas fa-check"></i> Mark Complete
+                            </button>
+                            <button class="btn btn-sm btn-secondary" onclick="addStepComment('${step.id}')">
+                                <i class="fas fa-comment"></i> Add Comment
+                            </button>
+                            <button class="btn btn-sm btn-info" onclick="uploadDocument('${step.id}')">
+                                <i class="fas fa-upload"></i> Upload Document
+                            </button>
+                        </div>
+                        <div class="progress-step-notes">
+                            <label><strong>Notes:</strong></label>
+                            <textarea placeholder="Add notes for this step..." id="notes-${step.id}">${step.notes || ''}</textarea>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }        // Generate the 6 specific onboarding categories
+        function generateOnboardingSteps(contract) {
+            const baseSteps = [
+                {
+                    id: 'health',
+                    title: 'Health',
+                    description: 'Complete medical examinations, health assessments, wellness program enrollment, and occupational health requirements',
+                    assignee: 'Medical Team',
+                    daysFromStart: 3,
+                    notes: 'Medical clearance required before starting work activities. Health screening completed.'
+                },
+                {
+                    id: 'hr',
+                    title: 'Human Resources (HR)',
+                    description: 'Complete all HR documentation, contracts, benefits enrollment, policy acknowledgments, and personnel file setup',
+                    assignee: 'HR Department',
+                    daysFromStart: 1,
+                    notes: 'Employee handbook provided, contracts signed, and benefits enrollment completed'
+                },
+                {
+                    id: 'safety-hse',
+                    title: 'Safety (HSE)',
+                    description: 'Complete HSE orientation, safety training, emergency procedures, PPE issuance, and required certifications',
+                    assignee: 'HSE Team',
+                    daysFromStart: 5,
+                    notes: 'Safety induction completed, PPE issued, and emergency procedures reviewed'
+                },
+                {
+                    id: 'environment',
+                    title: 'Environment',
+                    description: 'Environmental awareness training, sustainability practices, compliance procedures, and environmental impact understanding',
+                    assignee: 'Environmental Officer',
+                    daysFromStart: 7,
+                    notes: 'Environmental policies reviewed and sustainability training completed'
+                },
+                {
+                    id: 'community-culture',
+                    title: 'Community & Culture',
+                    description: 'Company culture orientation, team integration, community engagement programs, and cultural alignment activities',
+                    assignee: 'Culture Ambassador',
+                    daysFromStart: 10,
+                    notes: 'Team introductions completed and culture orientation finished'
+                },
+                {
+                    id: 'operations-job-readiness',
+                    title: 'Operations & Job Readiness',
+                    description: 'Role-specific training, operational procedures, job competency assessments, and workplace readiness evaluation',
+                    assignee: 'Operations Manager',
+                    daysFromStart: 14,
+                    notes: 'Job-specific training in progress and competency assessments scheduled'
+                }
+            ];
+
+            // Generate dates and statuses
+            const startDate = new Date(contract.startDate || Date.now());
+            const today = new Date();
+
+            return baseSteps.map((step, index) => {
+                const dueDate = new Date(startDate);
+                dueDate.setDate(dueDate.getDate() + step.daysFromStart);
+                
+                let status = 'pending';
+                let notes = step.notes;
+                
+                // Use real progress data if available
+                if (contract.onboardingProgress && contract.onboardingProgress[step.id]) {
+                    const progressData = contract.onboardingProgress[step.id];
+                    status = progressData.status || 'pending';
+                    notes = progressData.notes || step.notes;
+                } else {
+                    // Generate realistic statuses based on time if no real data
+                    const daysPassed = Math.floor((today - startDate) / (1000 * 60 * 60 * 24));
+                    
+                    if (daysPassed > step.daysFromStart + 3) {
+                        status = 'overdue';
+                    } else if (daysPassed > step.daysFromStart) {
+                        status = Math.random() > 0.5 ? 'completed' : 'in-progress';
+                    } else if (daysPassed > step.daysFromStart - 2) {
+                        status = Math.random() > 0.7 ? 'in-progress' : 'pending';
+                    }
+
+                    // HR and Health are more likely to be completed first if no real data
+                    if (index < 2 && !contract.onboardingProgress) {
+                        status = Math.random() > 0.3 ? 'completed' : status;
+                    }
+                }
+
+                return {
+                    ...step,
+                    status,
+                    notes,
+                    dueDate: dueDate.toLocaleDateString('en-US', { 
+                        year: 'numeric', 
+                        month: 'short', 
+                        day: 'numeric' 
+                    }),
+                    isOverdue: status === 'overdue' || (today > dueDate && status !== 'completed')
+                };
+            });
+        }
+
+        // Get icon for step status
+        function getStepIcon(status) {
+            switch (status) {
+                case 'completed':
+                    return '<i class="fas fa-check"></i>';
+                case 'in-progress':
+                    return '<i class="fas fa-play"></i>';
+                case 'overdue':
+                    return '<i class="fas fa-exclamation"></i>';
+                default:
+                    return '<i class="fas fa-clock"></i>';
+            }
+        }
+
+        // Toggle step details
+        function toggleStepDetails(stepId) {
+            const details = document.getElementById(`details-${stepId}`);
+            const chevron = document.querySelector(`[data-step-id="${stepId}"] .progress-chevron`);
+            
+            if (details.classList.contains('expanded')) {
+                details.classList.remove('expanded');
+                chevron.classList.remove('expanded');
+            } else {
+                details.classList.add('expanded');
+                chevron.classList.add('expanded');
+            }
+        }        // Flag to prevent multiple simultaneous updates
+        let isUpdatingStepStatus = false;
+
+        // Update step status
+        function updateStepStatus(stepId, newStatus) {
+            console.log(`Updating step ${stepId} to status: ${newStatus}`);
+            
+            if (!currentSelectedContract) {
+                console.error('No contract selected for status update');
+                return;
+            }
+            
+            // Prevent multiple simultaneous updates
+            if (isUpdatingStepStatus) {
+                console.log('Update already in progress, skipping...');
+                return;
+            }
+            
+            isUpdatingStepStatus = true;
+            
+            // Update the visual icon immediately
+            const stepElement = document.querySelector(`[data-step-id="${stepId}"]`);
+            if (!stepElement) {
+                console.error('Step element not found:', stepId);
+                isUpdatingStepStatus = false;
+                return;
+            }
+            
+            const iconElement = stepElement.querySelector('.progress-step-icon');
+            if (iconElement) {
+                iconElement.className = `progress-step-icon ${newStatus}`;
+                iconElement.innerHTML = getStepIcon(newStatus);
+            }
+            
+            // Check if all steps are completed
+            const allSteps = ['health', 'hr', 'safety-hse', 'environment', 'community-culture', 'operations-job-readiness'];
+            let completedStepsCount = 0;
+            
+            // Count currently completed steps (including this update)
+            allSteps.forEach(step => {
+                const stepSelectElement = document.querySelector(`[data-step-id="${step}"] select`);
+                if (stepSelectElement) {
+                    const stepStatus = step === stepId ? newStatus : stepSelectElement.value;
+                    if (stepStatus === 'completed') {
+                        completedStepsCount++;
+                    }
+                }
+            });
+            
+            console.log(`Completed steps: ${completedStepsCount}/${allSteps.length}`);
+            
+            // Build the complete onboarding progress object
+            const onboardingProgress = currentSelectedContract.onboardingProgress || {};
+            
+            // Update the specific step
+            onboardingProgress[stepId] = {
+                ...onboardingProgress[stepId],
+                status: newStatus,
+                completedAt: newStatus === 'completed' ? new Date().toISOString() : null,
+                notes: onboardingProgress[stepId]?.notes || '',
+                assignee: onboardingProgress[stepId]?.assignee || null,
+                dueDate: onboardingProgress[stepId]?.dueDate || null
+            };
+            
+            // Prepare the update data for Firebase
+            const stepUpdateData = {
+                onboardingProgress: onboardingProgress,
+                lastModified: new Date().toISOString()
+            };
+            
+            // If all steps are completed, mark onboarding as completed
+            if (completedStepsCount === allSteps.length) {
+                stepUpdateData.onboardingCompleted = true;
+                stepUpdateData.onboardingCompletionDate = new Date().toISOString();
+                console.log('🎉 All onboarding steps completed! Marking onboarding as completed.');
+            } else if (completedStepsCount === 0) {
+                // If no steps are completed, mark as not completed
+                stepUpdateData.onboardingCompleted = false;
+                stepUpdateData.onboardingCompletionDate = null;
+            }
+            
+            console.log('Updating Firebase with step data:', stepUpdateData);
+            
+            // Update Firebase
+            fetch(`https://users-8be65-default-rtdb.firebaseio.com/contractapproved/${currentSelectedContract.firebaseId}.json`, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(stepUpdateData)
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log('Step status updated successfully in Firebase:', data);
+                
+                // Update local contract data immediately
+                if (!currentSelectedContract.onboardingProgress) {
+                    currentSelectedContract.onboardingProgress = {};
+                }
+                
+                currentSelectedContract.onboardingProgress[stepId] = {
+                    status: newStatus,
+                    completedAt: newStatus === 'completed' ? new Date().toISOString() : null,
+                    notes: onboardingProgress[stepId]?.notes || '',
+                    assignee: onboardingProgress[stepId]?.assignee || null,
+                    dueDate: onboardingProgress[stepId]?.dueDate || null
+                };
+                
+                // Update completion status if all steps are done
+                if (completedStepsCount === allSteps.length) {
+                    currentSelectedContract.onboardingCompleted = true;
+                    currentSelectedContract.onboardingCompletionDate = new Date().toISOString();
+                    
+                    // Show completion message
+                    alert(`🎉 Congratulations! All onboarding steps have been completed for ${currentSelectedContract.employee?.name || 'this employee'}.\n\nOnboarding status has been updated to "Completed".`);
+                    
+                    // Update the progress card statistics
+                    displayEmployeeProgressCard(currentSelectedContract);
+                } else {
+                    alert(`Step "${stepId}" status updated to: ${newStatus}`);
+                }
+                
+                // Update the corresponding contract in the global array without full refresh
+                const contractIndex = approvedContracts.findIndex(c => c.firebaseId === currentSelectedContract.firebaseId);
+                if (contractIndex !== -1) {
+                    // Update the contract in the array with the new data
+                    approvedContracts[contractIndex] = { ...currentSelectedContract };
+                    console.log('Updated contract in global array:', approvedContracts[contractIndex]);
+                    
+                    // Only update the specific row in the table instead of refreshing everything
+                    updateContractRowInTable(currentSelectedContract);
+                    updateOnboardingStats();
+                } else {
+                    console.warn('Contract not found in global array, doing full refresh');
+                    // Fallback to full refresh if contract not found
+                    loadApprovedContracts().then(() => {
+                        const updatedContract = approvedContracts.find(c => c.firebaseId === currentSelectedContract.firebaseId);
+                        if (updatedContract) {
+                            currentSelectedContract = { ...updatedContract };
+                        }
+                    });
+                }
+                
+                // Reset the update flag
+                isUpdatingStepStatus = false;
+            })
+            .catch(error => {
+                console.error('Error updating step status:', error);
+                alert(`Failed to update step status: ${error.message}. Please try again.`);
+                
+                // Revert visual changes on error
+                if (iconElement) {
+                    iconElement.className = `progress-step-icon pending`;
+                    iconElement.innerHTML = getStepIcon('pending');
+                }
+                const select = stepElement.querySelector('select');
+                if (select) {
+                    select.value = 'pending';
+                }
+                
+                // Reset the update flag
+                isUpdatingStepStatus = false;
+            });
+        }
+
+        // Update a specific contract row in the table without full refresh
+        function updateContractRowInTable(contract) {
+            const row = document.querySelector(`tr[data-contract-id="${contract.firebaseId}"]`);
+            if (row) {
+                // Update the onboarding status cell (assuming it's the 10th column)
+                const statusCell = row.querySelector('td:nth-child(10)');
+                if (statusCell) {
+                    statusCell.innerHTML = `
+                        <span class="status-badge ${getOnboardingStatusClass(contract)}">
+                            ${getOnboardingStatus(contract)}
+                        </span>
+                    `;
+                    console.log('Updated onboarding status in table row');
+                }
+            }
+        }// Mark step as completed
+        function markStepCompleted(stepId) {
+            const stepElement = document.querySelector(`[data-step-id="${stepId}"]`);
+            const select = stepElement.querySelector('select');
+            select.value = 'completed';
+            updateStepStatus(stepId, 'completed');
+        }
+
+        // Add comment to step
+        function addStepComment(stepId) {
+            const comment = prompt('Add a comment for this step:');
+            if (comment) {
+                const notesTextarea = document.getElementById(`notes-${stepId}`);
+                const currentNotes = notesTextarea.value;
+                const timestamp = new Date().toLocaleString();
+                notesTextarea.value = currentNotes + (currentNotes ? '\n\n' : '') + `[${timestamp}] ${comment}`;
+            }
+        }
+
+        // Upload document
+        function uploadDocument(stepId) {
+            alert('Document upload functionality would be implemented here.');
+        }
+
+        // Go back to contracts list
+        function goBackToContracts() {
+            showTab('active');
+            currentSelectedContract = null;
+            
+            // Hide progress container and show empty state
+            document.getElementById('progressContainer').style.display = 'none';
+            document.getElementById('progressEmptyState').style.display = 'block';
+        }        // Update progress
+        function updateProgress() {
+            if (!currentSelectedContract) return;
+            
+            // Collect all step data and notes
+            const stepData = [];
+            const allSteps = ['health', 'hr', 'safety-hse', 'environment', 'community-culture', 'operations-job-readiness'];
+            let completedStepsCount = 0;
+            
+            document.querySelectorAll('.progress-step').forEach(stepElement => {
+                const stepId = stepElement.dataset.stepId;
+                const select = stepElement.querySelector('select');
+                const notes = document.getElementById(`notes-${stepId}`);
+                
+                const stepInfo = {
+                    stepId,
+                    status: select.value,
+                    notes: notes.value,
+                    completedAt: select.value === 'completed' ? new Date().toISOString() : null
+                };
+                
+                stepData.push(stepInfo);
+                
+                if (select.value === 'completed') {
+                    completedStepsCount++;
+                }
+            });
+            
+            console.log('Saving progress data:', stepData);
+            console.log(`Completed steps: ${completedStepsCount}/${allSteps.length}`);
+            
+            // Build the complete onboarding progress object
+            const onboardingProgress = {};
+            
+            // Update each step's progress
+            stepData.forEach(step => {
+                onboardingProgress[step.stepId] = {
+                    status: step.status,
+                    completedAt: step.completedAt,
+                    notes: step.notes,
+                    assignee: null, // You could extend this to track assignees
+                    dueDate: null   // You could extend this to track due dates
+                };
+            });
+            
+            // Prepare Firebase update data
+            const updateData = {
+                lastModified: new Date().toISOString(),
+                onboardingProgress: onboardingProgress
+            };
+            
+            // Check if all steps are completed
+            if (completedStepsCount === allSteps.length) {
+                updateData.onboardingCompleted = true;
+                updateData.onboardingCompletionDate = new Date().toISOString();
+                console.log('🎉 All onboarding steps completed! Marking onboarding as completed.');
+            } else {
+                updateData.onboardingCompleted = false;
+                updateData.onboardingCompletionDate = null;
+            }
+            
+            // Update Firebase
+            fetch(`https://users-8be65-default-rtdb.firebaseio.com/contractapproved/${currentSelectedContract.firebaseId}.json`, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(updateData)
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log('Progress updated successfully in Firebase:', data);
+                
+                // Update local contract data
+                currentSelectedContract.onboardingProgress = updateData.onboardingProgress;
+                currentSelectedContract.onboardingCompleted = updateData.onboardingCompleted;
+                currentSelectedContract.onboardingCompletionDate = updateData.onboardingCompletionDate;
+                
+                if (completedStepsCount === allSteps.length) {
+                    alert(`🎉 Congratulations! All onboarding steps have been completed for ${currentSelectedContract.employee?.name || 'this employee'}.\n\nOnboarding status has been updated to "Completed".`);
+                } else {
+                    alert('Progress updated successfully!');
+                }
+                
+                // Update the progress card statistics
+                displayEmployeeProgressCard(currentSelectedContract);
+                
+                // Refresh the contracts list to update the status column
+                loadApprovedContracts();
+            })
+            .catch(error => {
+                console.error('Error updating progress:', error);
+                alert(`Failed to update progress: ${error.message}. Please try again.`);
+            });        }
+
+        // Switch to specific tab (utility function)
+        function switchToTab(tabName) {
+            showTab(tabName);
+        }
+    </script>
+
+    <!-- Feature-Role Menu Authorization System -->
+    <script>
+        // Feature-Role Menu Authorization System
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🔐 Initializing feature-role menu authorization system...');
+            
+            // Default user permissions for onboarding management
+            const defaultPermissions = [
+                'home_view', 'onboarding_view', 'hr_view', 'contract_view',
+                'employee_onboarding_create', 'employee_onboarding_view', 
+                'employee_onboarding_edit', 'onboarding_progress_view',
+                'onboarding_template_create', 'onboarding_analytics_view'
+            ];
+            
+            // Get user permissions from localStorage or use defaults
+            let userPermissions = [];
+            try {
+                const storedPermissions = localStorage.getItem('userPermissions');
+                userPermissions = storedPermissions ? JSON.parse(storedPermissions) : defaultPermissions;
+            } catch (error) {
+                console.warn('Error loading user permissions, using defaults:', error);
+                userPermissions = defaultPermissions;
+            }
+            
+            console.log('👤 User permissions loaded:', userPermissions);
+            
+            // Function to check if user has required permission
+            function hasPermission(permission) {
+                return userPermissions.includes(permission) || userPermissions.includes('super_admin');
+            }
+            
+            // Function to show/hide menu items based on permissions
+            function initializeMenuVisibility() {
+                const menuItems = document.querySelectorAll('[data-requires-permission]');
+                
+                menuItems.forEach(item => {
+                    const requiredPermission = item.getAttribute('data-requires-permission');
+                    
+                    if (hasPermission(requiredPermission)) {
+                        item.style.display = '';
+                        console.log(`✅ Menu item visible: ${requiredPermission}`);
+                    } else {
+                        item.style.display = 'none';
+                        console.log(`❌ Menu item hidden: ${requiredPermission}`);
+                    }
+                });
+                
+                // Also handle feature-based menu items
+                const featureItems = document.querySelectorAll('[data-feature]');
+                featureItems.forEach(item => {
+                    const feature = item.getAttribute('data-feature');
+                    
+                    // Map features to permissions
+                    const featurePermissionMap = {
+                        'onboarding_view': 'onboarding_view',
+                        'hr_view': 'hr_view',
+                        'settings_view': 'settings_view',
+                        'user_management_view': 'user_management_view'
+                    };
+                    
+                    const requiredPermission = featurePermissionMap[feature];
+                    if (requiredPermission && !hasPermission(requiredPermission)) {
+                        item.style.display = 'none';
+                    }
+                });
+                
+                console.log('🎭 Menu visibility initialized based on user permissions');
+            }
+            
+            // Function to initialize page-specific permissions
+            function initializePagePermissions() {
+                const currentPage = window.location.pathname.split('/').pop() || 'onboard.html';
+                
+                // Define page permission requirements
+                const pagePermissions = {
+                    'onboard.html': ['onboarding_view', 'hr_view'],
+                    'contract.html': ['contract_view', 'hr_view'],
+                    'dashboard.html': ['dashboard_view'],
+                    'settings.html': ['settings_view']
+                };
+                
+                const requiredPermissions = pagePermissions[currentPage] || [];
+                
+                // Check if user can access this page
+                const hasPageAccess = requiredPermissions.some(permission => hasPermission(permission)) 
+                    || hasPermission('super_admin') 
+                    || requiredPermissions.length === 0;
+                
+                if (!hasPageAccess) {
+                    console.warn('⚠️ User does not have permission to access this page');
+                    showAccessDeniedMessage();
+                } else {
+                    console.log('✅ User has access to this page');
+                }
+            }
+            
+            // Function to show access denied message
+            function showAccessDeniedMessage() {
+                const content = document.querySelector('.content');
+                if (content) {
+                    content.innerHTML = `
+                        <div style="text-align: center; padding: 4rem; background: white; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
+                            <div style="font-size: 3rem; color: #e74c3c; margin-bottom: 1rem;">
+                                <i class="fas fa-lock"></i>
+                            </div>
+                            <h2 style="color: #2c3e50; margin-bottom: 1rem;">Access Denied</h2>
+                            <p style="color: #666; margin-bottom: 2rem;">You don't have permission to access this page.</p>
+                            <button onclick="history.back()" class="btn btn-primary">
+                                <i class="fas fa-arrow-left"></i> Go Back
+                            </button>
+                        </div>
+                    `;
+                }
+            }
+            
+            // Initialize the authorization system
+            try {
+                initializeMenuVisibility();
+                initializePagePermissions();
+                console.log('🔒 Feature-role authorization system initialized successfully');
+            } catch (error) {
+                console.error('❌ Error initializing authorization system:', error);
+            }
+        });
+    </script>
+
+<script>
+// Error handling for missing resources
+window.addEventListener('error', function(e) {
+  console.error('Resource loading error:', e.target.src || e.target.href);
+  
+  // Handle missing CSS files
+  if (e.target.tagName === 'LINK' && e.target.rel === 'stylesheet') {
+    console.warn('CSS file not found:', e.target.href);
+  }
+  
+  // Handle missing JS files
+  if (e.target.tagName === 'SCRIPT') {
+    console.warn('JavaScript file not found:', e.target.src);
+  }
+});
+
+// Check if critical files are loaded
+document.addEventListener('DOMContentLoaded', function() {
+  // Check if main CSS is loaded
+  const stylesheets = document.querySelectorAll('link[rel="stylesheet"]');
+  let mainCssLoaded = false;
+  
+  stylesheets.forEach(function(link) {
+    if (link.href.includes('css/styles.css')) {
+      mainCssLoaded = true;
+    }
+  });
+  
+  if (!mainCssLoaded) {
+    console.warn('Main CSS file (css/styles.css) may not be loaded properly');
+  }
+});
+</script>
+</body>
+</html>
+

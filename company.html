@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Company Settings - Dreamex Datalab HSE</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="css/styles.css">
+    <script type="module" src="js/firebase-config.js"></script>
+    <style>
+        /* Logo Upload Styles */
+        .logo-upload-container {
+            display: flex;
+            gap: 2rem;
+            align-items: flex-start;
+            margin-bottom: 2rem;
+        }
+
+        .logo-preview {
+            width: 200px;
+            height: 60px;
+            border: 2px dashed #ccc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8f9fa;
+            overflow: hidden;
+        }
+
+        .logo-preview img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .logo-controls {
+            flex: 1;
+        }
+
+        .logo-input {
+            margin-bottom: 1rem;
+        }
+
+        .form-hint {
+            display: block;
+            color: #6c757d;
+            margin-top: 0.25rem;
+        }
+
+        #removeLogoBtn {
+            margin-top: 1rem;
+        }
+
+        .logo-upload-container {
+            display: flex;
+            gap: 2rem;
+            align-items: start;
+            margin: 1rem 0;
+        }
+
+        .logo-preview {
+            width: 200px;
+            height: 200px;
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8f9fa;
+            position: relative;
+        }
+
+        .logo-preview img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .logo-preview::before {
+            content: 'Preview';
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .logo-upload-controls {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .logo-input {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 100%;
+        }
+
+        .logo-input:hover {
+            border-color: var(--primary-color);
+        }
+
+        #removeLogo {
+            align-self: flex-start;
+        }        /* Fixed Header Styles */
+        .top-nav {
+            position: fixed;
+            top: 0;
+            left: 250px;
+            right: 0;
+            z-index: 1000;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 1rem;
+            height: 60px;
+        }
+
+        /* Main content adjustment for fixed header */
+        .main-content {
+            padding-top: 60px;
+        }
+
+        /* Top nav logo styles */
+        .top-nav .company-logo {
+            height: 40px;
+            width: auto;
+            margin-right: 20px;
+            object-fit: contain;
+        }
+
+        /* Top Navigation Logo */
+        .top-nav-logo {
+            height: 40px;
+            margin-right: 1rem;
+            object-fit: contain;
+        }
+
+        /* Ensure top-nav-left displays properly */
+        .top-nav-left {
+            display: flex;
+            align-items: center;
+        }
+
+        /* Ensure top-nav-right displays properly */
+        .top-nav-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .logo-upload-container {
+                flex-direction: column;
+            }
+            
+            .logo-preview {
+                margin: 0 auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Left Sidebar -->
+        <nav class="sidebar">
+            <div class="logo">
+                <h2>Dreamex Datalab</h2>
+            </div>
+            <ul class="menu">
+                <li data-feature="home_view"><a href="index.html"><i class="fas fa-home"></i> Home</a></li>
+                <li class="menu-dropdown" data-feature="health_view">
+                    <a href="#"><i class="fas fa-medkit"></i> Health</a>
+                    <ul class="submenu">
+                        <li data-feature="health_assessment_view"><a href="health-assessment.html">Assessment</a></li>
+                        <li data-feature="health_consultation_view"><a href="health-consultation.html">Consultation</a></li>
+                        <li data-feature="medical_folder_view"><a href="medical-folder.html">Medical Folder</a></li>
+                    </ul>
+                </li>
+                <li data-feature="logistics_view"><a href="#"><i class="fas fa-truck"></i> Logistics</a></li>
+                <li class="menu-dropdown" data-feature="security_view">
+                    <a href="#"><i class="fas fa-lock"></i> Security</a>
+                    <ul class="submenu">
+                        <li data-feature="access_view"><a href="accessboard.html">Access Request</a></li>
+                        <li data-feature="removal_view"><a href="removalboard.html">Property Removal</a></li>
+                    </ul>
+                </li>
+                <li class="menu-dropdown" data-feature="settings_view">
+                    <a href="#"><i class="fas fa-cog"></i> Settings</a>
+                    <ul class="submenu">
+                        <li data-feature="account_settings_view"><a href="account.html">Account Settings</a></li>
+                        <li data-feature="company_management_view"><a href="companyboard.html">Company Management</a></li>
+                        <li data-feature="approval_settings_view"><a href="approval-settings.html">Approval Flow Settings</a></li>
+                        <li data-feature="field_setup_view"><a href="fieldsetup.html">Field Setup</a></li>
+                        <li data-feature="preferences_view"><a href="preferences.html">Preferences</a></li>
+                        <li data-feature="notification_settings_view"><a href="notification-settings.html">Notification Settings</a></li>
+                        <li data-feature="audit_log_view"><a href="auditlog.html">Audit Log</a></li>
+                        <li data-feature="user_management_view"><a href="users.html">User & Role Management</a></li>
+                        <li data-feature="role_permissions_view"><a href="roles.html">Role Permissions</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">            <!-- Top Navigation -->            <header class="top-nav">
+                <div class="top-nav-left">
+                    <img src="assets/default-company-logo.png" alt="Company Logo" class="company-logo" id="headerCompanyLogo">
+                </div>
+                <div class="top-nav-right">
+                    <div class="notifications">
+                        <button id="notificationBtn" class="notification-btn">
+                            <i class="fas fa-bell"></i>
+                            <span class="notification-badge">0</span>
+                        </button>
+                        <div class="notification-dropdown">
+                            <div class="notification-header">
+                                <h3>Notifications</h3>
+                                <button class="mark-all-read">Mark all as read</button>
+                            </div>
+                            <div class="notification-list">
+                                <!-- Notifications will be dynamically added here -->
+                            </div>
+                        </div>
+                    </div>
+                    <div class="user-profile">
+                        <button id="userProfileBtn" class="profile-btn">
+                            <img src="assets/default-avatar.png" alt="User Avatar">
+                        </button>
+                        <div class="profile-dropdown">
+                            <ul>
+                                <li><a href="account.html"><i class="fas fa-user"></i> Account Settings</a></li>
+                                <li><a href="#"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <div class="content">
+                <div class="content-header">
+                    <h1>Company Settings</h1>
+                </div>
+
+                <div class="form-container">
+                    <form id="companyForm">
+                        <!-- Company Logo -->
+                        <div class="form-section">
+                            <h2>Company Logo</h2>
+                            <div class="logo-upload-container">
+                                <div class="logo-preview">
+                                    <img id="companyLogoPreview" src="assets/default-company-logo.png" alt="Company Logo Preview">
+                                </div>
+                                <div class="logo-controls">
+                                    <div class="form-group">
+                                        <label for="companyLogo">Upload Logo</label>
+                                        <input type="file" id="companyLogo" name="companyLogo" accept="image/*" class="logo-input">
+                                        <small class="form-hint">Recommended size: 200x60 pixels. Max file size: 2MB. Supported formats: PNG, JPG</small>
+                                    </div>
+                                    <button type="button" id="removeLogoBtn" class="btn btn-danger">
+                                        <i class="fas fa-trash"></i> Remove Logo
+                                    </button>
+                                </div>
+                            </div>
+                        </div>                        <!-- Company Information -->
+                        <div class="form-section">
+                            <h2>Company Information</h2>
+                            <div class="form-group">
+                                <label for="companyName">Company Name*</label>
+                                <input type="text" id="companyName" name="companyName" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="companyType">Company Type*</label>
+                                <select id="companyType" name="companyType" required>
+                                    <option value="">Select Company Type</option>
+                                    <option value="main">Main</option>
+                                    <option value="contractors">Contractors</option>
+                                    <option value="subcontractors">Subcontractors</option>
+                                </select>
+                                <small class="form-hint">Main company logo will be used for headers and PDF reports</small>
+                            </div>
+                            <div class="form-group">
+                                <label for="companyRegistration">Company Registration Number*</label>
+                                <input type="text" id="companyRegistration" name="companyRegistration" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="industry">Industry*</label>
+                                <select id="industry" name="industry" required>
+                                    <option value="">Select Industry</option>
+                                    <option value="manufacturing">Manufacturing</option>
+                                    <option value="construction">Construction</option>
+                                    <option value="oil-gas">Oil & Gas</option>
+                                    <option value="mining">Mining</option>
+                                    <option value="logistics">Logistics</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Company Details -->
+                        <div class="form-section">
+                            <h2>Company Details</h2>
+                            <div class="form-group">
+                                <label for="website">Company Website</label>
+                                <input type="url" id="website" name="website" placeholder="https://www.example.com">
+                            </div>
+                            <div class="form-group">
+                                <label for="country" class="required-field">Country</label>
+                                <select id="country" name="country" required>
+                                    <option value="">Select country</option>
+                                    <option value="AF">Afghanistan</option>
+                                    <option value="AX">Åland Islands</option>
+                                    <option value="AL">Albania</option>
+                                    <option value="DZ">Algeria</option>
+                                    <option value="AS">American Samoa</option>
+                                    <option value="AD">Andorra</option>
+                                    <option value="AO">Angola</option>
+                                    <option value="AI">Anguilla</option>
+                                    <option value="AQ">Antarctica</option>
+                                    <option value="AG">Antigua and Barbuda</option>
+                                    <option value="AR">Argentina</option>
+                                    <option value="AM">Armenia</option>
+                                    <option value="AW">Aruba</option>
+                                    <option value="AU">Australia</option>
+                                    <option value="AT">Austria</option>
+                                    <option value="AZ">Azerbaijan</option>
+                                    <option value="BS">Bahamas</option>
+                                    <option value="BH">Bahrain</option>
+                                    <option value="BD">Bangladesh</option>
+                                    <option value="BB">Barbados</option>
+                                    <option value="BY">Belarus</option>
+                                    <option value="BE">Belgium</option>
+                                    <option value="BZ">Belize</option>
+                                    <option value="BJ">Benin</option>
+                                    <option value="BM">Bermuda</option>
+                                    <option value="BT">Bhutan</option>
+                                    <option value="BO">Bolivia</option>
+                                    <option value="BQ">Bonaire, Sint Eustatius and Saba</option>
+                                    <option value="BA">Bosnia and Herzegovina</option>
+                                    <option value="BW">Botswana</option>
+                                    <option value="BV">Bouvet Island</option>
+                                    <option value="BR">Brazil</option>
+                                    <option value="IO">British Indian Ocean Territory</option>
+                                    <option value="BN">Brunei Darussalam</option>
+                                    <option value="BG">Bulgaria</option>
+                                    <option value="BF">Burkina Faso</option>
+                                    <option value="BI">Burundi</option>
+                                    <option value="CV">Cabo Verde</option>
+                                    <option value="KH">Cambodia</option>
+                                    <option value="CM">Cameroon</option>
+                                    <option value="CA">Canada</option>
+                                    <option value="KY">Cayman Islands</option>
+                                    <option value="CF">Central African Republic</option>
+                                    <option value="TD">Chad</option>
+                                    <option value="CL">Chile</option>
+                                    <option value="CN">China</option>
+                                    <option value="CX">Christmas Island</option>
+                                    <option value="CC">Cocos (Keeling) Islands</option>
+                                    <option value="CO">Colombia</option>
+                                    <option value="KM">Comoros</option>
+                                    <option value="CG">Congo</option>
+                                    <option value="CD">Congo, Democratic Republic of the</option>
+                                    <option value="CK">Cook Islands</option>
+                                    <option value="CR">Costa Rica</option>
+                                    <option value="HR">Croatia</option>
+                                    <option value="CU">Cuba</option>
+                                    <option value="CW">Curaçao</option>
+                                    <option value="CY">Cyprus</option>
+                                    <option value="CZ">Czechia</option>
+                                    <option value="DK">Denmark</option>
+                                    <option value="DJ">Djibouti</option>
+                                    <option value="DM">Dominica</option>
+                                    <option value="DO">Dominican Republic</option>
+                                    <option value="EC">Ecuador</option>
+                                    <option value="EG">Egypt</option>
+                                    <option value="SV">El Salvador</option>
+                                    <option value="GQ">Equatorial Guinea</option>
+                                    <option value="ER">Eritrea</option>
+                                    <option value="EE">Estonia</option>
+                                    <option value="SZ">Eswatini</option>
+                                    <option value="ET">Ethiopia</option>
+                                    <option value="FK">Falkland Islands (Malvinas)</option>
+                                    <option value="FO">Faroe Islands</option>
+                                    <option value="FJ">Fiji</option>
+                                    <option value="FI">Finland</option>
+                                    <option value="FR">France</option>
+                                    <option value="GF">French Guiana</option>
+                                    <option value="PF">French Polynesia</option>
+                                    <option value="TF">French Southern Territories</option>
+                                    <option value="GA">Gabon</option>
+                                    <option value="GM">Gambia</option>
+                                    <option value="GE">Georgia</option>
+                                    <option value="DE">Germany</option>
+                                    <option value="GH">Ghana</option>
+                                    <option value="GI">Gibraltar</option>
+                                    <option value="GR">Greece</option>
+                                    <option value="GL">Greenland</option>
+                                    <option value="GD">Grenada</option>
+                                    <option value="GP">Guadeloupe</option>
+                                    <option value="GU">Guam</option>
+                                    <option value="GT">Guatemala</option>
+                                    <option value="GG">Guernsey</option>
+                                    <option value="GN">Guinea</option>
+                                    <option value="GW">Guinea-Bissau</option>
+                                    <option value="GY">Guyana</option>
+                                    <option value="HT">Haiti</option>
+                                    <option value="HM">Heard Island and McDonald Islands</option>
+                                    <option value="VA">Holy See</option>
+                                    <option value="HN">Honduras</option>
+                                    <option value="HK">Hong Kong</option>
+                                    <option value="HU">Hungary</option>
+                                    <option value="IS">Iceland</option>
+                                    <option value="IN">India</option>
+                                    <option value="ID">Indonesia</option>
+                                    <option value="IR">Iran (Islamic Republic of)</option>
+                                    <option value="IQ">Iraq</option>
+                                    <option value="IE">Ireland</option>
+                                    <option value="IM">Isle of Man</option>
+                                    <option value="IL">Israel</option>
+                                    <option value="IT">Italy</option>
+                                    <option value="JM">Jamaica</option>
+                                    <option value="JP">Japan</option>
+                                    <option value="JE">Jersey</option>
+                                    <option value="JO">Jordan</option>
+                                    <option value="KZ">Kazakhstan</option>
+                                    <option value="KE">Kenya</option>
+                                    <option value="KI">Kiribati</option>
+                                    <option value="KP">Korea (Democratic People's Republic of)</option>
+                                    <option value="KR">Korea, Republic of</option>
+                                    <option value="KW">Kuwait</option>
+                                    <option value="KG">Kyrgyzstan</option>
+                                    <option value="LA">Lao People's Democratic Republic</option>
+                                    <option value="LV">Latvia</option>
+                                    <option value="LB">Lebanon</option>
+                                    <option value="LS">Lesotho</option>
+                                    <option value="LR">Liberia</option>
+                                    <option value="LY">Libya</option>
+                                    <option value="LI">Liechtenstein</option>
+                                    <option value="LT">Lithuania</option>
+                                    <option value="LU">Luxembourg</option>
+                                    <option value="MO">Macao</option>
+                                    <option value="MG">Madagascar</option>
+                                    <option value="MW">Malawi</option>
+                                    <option value="MY">Malaysia</option>
+                                    <option value="MV">Maldives</option>
+                                    <option value="ML">Mali</option>
+                                    <option value="MT">Malta</option>
+                                    <option value="MH">Marshall Islands</option>
+                                    <option value="MQ">Martinique</option>
+                                    <option value="MR">Mauritania</option>
+                                    <option value="MU">Mauritius</option>
+                                    <option value="YT">Mayotte</option>
+                                    <option value="MX">Mexico</option>
+                                    <option value="FM">Micronesia (Federated States of)</option>
+                                    <option value="MD">Moldova (Republic of)</option>
+                                    <option value="MC">Monaco</option>
+                                    <option value="MN">Mongolia</option>
+                                    <option value="ME">Montenegro</option>
+                                    <option value="MS">Montserrat</option>
+                                    <option value="MA">Morocco</option>
+                                    <option value="MZ">Mozambique</option>
+                                    <option value="MM">Myanmar</option>
+                                    <option value="NA">Namibia</option>
+                                    <option value="NR">Nauru</option>
+                                    <option value="NP">Nepal</option>
+                                    <option value="NL">Netherlands</option>
+                                    <option value="NC">New Caledonia</option>
+                                    <option value="NZ">New Zealand</option>
+                                    <option value="NI">Nicaragua</option>
+                                    <option value="NE">Niger</option>
+                                    <option value="NG">Nigeria</option>
+                                    <option value="NU">Niue</option>
+                                    <option value="NF">Norfolk Island</option>
+                                    <option value="MK">North Macedonia</option>
+                                    <option value="MP">Northern Mariana Islands</option>
+                                    <option value="NO">Norway</option>
+                                    <option value="OM">Oman</option>
+                                    <option value="PK">Pakistan</option>
+                                    <option value="PW">Palau</option>
+                                    <option value="PS">Palestine, State of</option>
+                                    <option value="PA">Panama</option>
+                                    <option value="PG">Papua New Guinea</option>
+                                    <option value="PY">Paraguay</option>
+                                    <option value="PE">Peru</option>
+                                    <option value="PH">Philippines</option>
+                                    <option value="PN">Pitcairn</option>
+                                    <option value="PL">Poland</option>
+                                    <option value="PT">Portugal</option>
+                                    <option value="PR">Puerto Rico</option>
+                                    <option value="QA">Qatar</option>
+                                    <option value="RE">Réunion</option>
+                                    <option value="RO">Romania</option>
+                                    <option value="RU">Russian Federation</option>
+                                    <option value="RW">Rwanda</option>
+                                    <option value="BL">Saint Barthélemy</option>
+                                    <option value="SH">Saint Helena, Ascension and Tristan da Cunha</option>
+                                    <option value="KN">Saint Kitts and Nevis</option>
+                                    <option value="LC">Saint Lucia</option>
+                                    <option value="MF">Saint Martin (French part)</option>
+                                    <option value="PM">Saint Pierre and Miquelon</option>
+                                    <option value="VC">Saint Vincent and the Grenadines</option>
+                                    <option value="WS">Samoa</option>
+                                    <option value="SM">San Marino</option>
+                                    <option value="ST">Sao Tome and Principe</option>
+                                    <option value="SA">Saudi Arabia</option>
+                                    <option value="SN">Senegal</option>
+                                    <option value="RS">Serbia</option>
+                                    <option value="SC">Seychelles</option>
+                                    <option value="SL">Sierra Leone</option>
+                                    <option value="SG">Singapore</option>
+                                    <option value="SX">Sint Maarten (Dutch part)</option>
+                                    <option value="SK">Slovakia</option>
+                                    <option value="SI">Slovenia</option>
+                                    <option value="SB">Solomon Islands</option>
+                                    <option value="SO">Somalia</option>
+                                    <option value="ZA">South Africa</option>
+                                    <option value="GS">South Georgia and the South Sandwich Islands</option>
+                                    <option value="SS">South Sudan</option>
+                                    <option value="ES">Spain</option>
+                                    <option value="LK">Sri Lanka</option>
+                                    <option value="SD">Sudan</option>
+                                    <option value="SR">Suriname</option>
+                                    <option value="SJ">Svalbard and Jan Mayen</option>
+                                    <option value="SE">Sweden</option>
+                                    <option value="CH">Switzerland</option>
+                                    <option value="SY">Syrian Arab Republic</option>
+                                    <option value="TW">Taiwan, Province of China</option>
+                                    <option value="TJ">Tajikistan</option>
+                                    <option value="TZ">Tanzania, United Republic of</option>
+                                    <option value="TH">Thailand</option>
+                                    <option value="TL">Timor-Leste</option>
+                                    <option value="TG">Togo</option>
+                                    <option value="TK">Tokelau</option>
+                                    <option value="TO">Tonga</option>
+                                    <option value="TT">Trinidad and Tobago</option>
+                                    <option value="TN">Tunisia</option>
+                                    <option value="TR">Turkey</option>
+                                    <option value="TM">Turkmenistan</option>
+                                    <option value="TC">Turks and Caicos Islands</option>
+                                    <option value="TV">Tuvalu</option>
+                                    <option value="UG">Uganda</option>
+                                    <option value="UA">Ukraine</option>
+                                    <option value="AE">United Arab Emirates</option>
+                                    <option value="GB">United Kingdom of Great Britain and Northern Ireland</option>
+                                    <option value="UM">United States Minor Outlying Islands</option>
+                                    <option value="US">United States of America</option>
+                                    <option value="UY">Uruguay</option>
+                                    <option value="UZ">Uzbekistan</option>
+                                    <option value="VU">Vanuatu</option>
+                                    <option value="VE">Venezuela (Bolivarian Republic of)</option>
+                                    <option value="VN">Viet Nam</option>
+                                    <option value="VG">Virgin Islands (British)</option>
+                                    <option value="VI">Virgin Islands (U.S.)</option>
+                                    <option value="WF">Wallis and Futuna</option>
+                                    <option value="EH">Western Sahara</option>
+                                    <option value="YE">Yemen</option>
+                                    <option value="ZM">Zambia</option>
+                                    <option value="ZW">Zimbabwe</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="city">City</label>
+                                <input type="text" id="city" name="city">
+                            </div>
+                            <div class="form-group">
+                                <label for="address">Address</label>
+                                <textarea id="address" name="address" rows="3"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="postalCode">Postal Code</label>
+                                <input type="text" id="postalCode" name="postalCode">
+                            </div>
+                        </div>
+
+                        <!-- Subscription Settings -->
+                        <div class="form-section">
+                            <h2>Subscription Settings</h2>
+                            <div class="form-group">
+                                <label for="subscriptionStartDate">Subscription Start Date</label>
+                                <input type="date" id="subscriptionStartDate" name="subscriptionStartDate">
+                            </div>
+                            <div class="form-group">
+                                <label for="subscriptionEndDate">Subscription End Date</label>
+                                <input type="date" id="subscriptionEndDate" name="subscriptionEndDate">
+                            </div>
+                            <div class="form-group">
+                                <label for="subscriptionPlan">Subscription Plan*</label>
+                                <select id="subscriptionPlan" name="subscriptionPlan" required>
+                                    <option value="">Select Plan</option>
+                                    <option value="basic">Basic</option>
+                                    <option value="professional">Professional</option>
+                                    <option value="enterprise">Enterprise</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="maxUsers">Maximum Users*</label>
+                                <input type="number" id="maxUsers" name="maxUsers" min="1" required>
+                                <small class="form-hint">Number of user licenses for your subscription</small>
+                            </div>
+                        </div>
+
+                        <!-- Domain Settings -->
+                        <div class="form-section">
+                            <h2>Domain Settings</h2>
+                            <div class="form-group">
+                                <label for="primaryDomain">Primary Domain*</label>
+                                <input type="text" id="primaryDomain" name="primaryDomain" required>
+                                <small class="form-hint">e.g., company.com</small>
+                            </div>
+                            <div id="additionalDomains">
+                                <!-- Additional domains will be added here dynamically -->
+                            </div>
+                            <button type="button" class="btn btn-secondary" id="addDomainBtn">
+                                <i class="fas fa-plus"></i> Add Another Domain
+                            </button>
+                        </div>
+
+                        <!-- Primary Contact Information -->
+                        <div class="form-section">
+                            <h2>Primary Contact Information</h2>
+                            <div class="form-group">
+                                <label for="requestor">Requestor*</label>
+                                <select id="requestor" name="requestor" required>
+                                    <option value="">Select Requestor</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="contactName">Contact Name*</label>
+                                <input type="text" id="contactName" name="contactName" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="contactEmail">Contact Email*</label>
+                                <input type="email" id="contactEmail" name="contactEmail" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="contactPhone">Contact Phone*</label>
+                                <input type="tel" id="contactPhone" name="contactPhone" required>
+                            </div>
+                        </div>
+
+                        <!-- Billing Information -->
+                        <div class="form-section">
+                            <h2>Billing Information</h2>
+                            <div class="form-group">
+                                <label for="billingAddress">Billing Address*</label>
+                                <textarea id="billingAddress" name="billingAddress" required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="billingEmail">Billing Email*</label>
+                                <input type="email" id="billingEmail" name="billingEmail" required>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-approve">Save Changes</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>    <script type="module" src="js/auth.js"></script>
+    <script type="module" src="js/roles.js"></script>
+    <script type="module" src="js/notifications.js"></script>
+    <script type="module" src="js/company.js"></script>
+    <script type="module" src="js/main.js"></script>
+    <script type="module">
+import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+document.addEventListener('DOMContentLoaded', function() {
+    const companyLogo = document.getElementById('companyLogo');
+    const companyLogoPreview = document.getElementById('companyLogoPreview');
+    const removeLogoBtn = document.getElementById('removeLogoBtn');
+    const maxFileSize = 2 * 1024 * 1024; // 2MB
+    let currentLogoData = null;
+
+    // Load saved logo if exists
+    const savedLogo = localStorage.getItem('companyLogo');
+    if (savedLogo) {
+        companyLogoPreview.src = savedLogo;
+        currentLogoData = savedLogo;
+        updateLogoInHeader(savedLogo);
+    }
+
+    companyLogo.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        // Validate file size
+        if (file.size > maxFileSize) {
+            alert('File size exceeds 2MB limit. Please choose a smaller file.');
+            companyLogo.value = '';
+            return;
+        }
+
+        // Validate file type
+        if (!file.type.startsWith('image/')) {
+            alert('Please upload an image file.');
+            companyLogo.value = '';
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = new Image();
+            img.onload = function() {
+                // Save logo data
+                currentLogoData = e.target.result;
+                localStorage.setItem('companyLogo', currentLogoData);
+                
+                // Update preview and header
+                companyLogoPreview.src = currentLogoData;
+                updateLogoInHeader(currentLogoData);
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    });
+
+    removeLogoBtn.addEventListener('click', function() {
+        companyLogo.value = '';
+        companyLogoPreview.src = 'assets/default-company-logo.png';
+        currentLogoData = null;
+        localStorage.removeItem('companyLogo');
+        removeLogoFromHeader();
+    });
+
+    // Save logo to company data when form is submitted
+    const companyForm = document.getElementById('companyForm');
+    companyForm.addEventListener('submit', async function(e) {
+        // Don't prevent default - let company.js handle the form submission
+        // but save the logo data to the company record
+        const companyId = new URLSearchParams(window.location.search).get('id') || Date.now().toString();
+        const companyType = document.getElementById('companyType').value;
+        
+        if (currentLogoData && companyType) {
+            try {
+                const db = getDatabase();
+                await set(ref(db, `companies/${companyId}/logoUrl`), currentLogoData);
+                
+                // If this is the main company, update header logo globally
+                if (companyType === 'main') {
+                    await updateMainCompanyLogo();
+                }
+            } catch (error) {
+                console.error('Error saving company logo:', error);
+            }
+        }
+    });
+
+    function updateLogoInHeader(logoUrl) {
+        // Update the existing header logo
+        const headerLogo = document.getElementById('headerCompanyLogo');
+        if (headerLogo) {
+            headerLogo.src = logoUrl;
+        }
+    }
+
+    function removeLogoFromHeader() {
+        // Reset header logo to default
+        const headerLogo = document.getElementById('headerCompanyLogo');
+        if (headerLogo) {
+            headerLogo.src = 'assets/default-company-logo.png';
+        }
+    }
+
+    // Update main company logo across the application
+    async function updateMainCompanyLogo() {
+        try {
+            const db = getDatabase();
+            const companiesRef = ref(db, 'companies');
+            
+            // Find and update all pages that use the main company logo
+            updateLogoInHeader(currentLogoData);
+            
+            // Store main company logo in localStorage for quick access
+            localStorage.setItem('mainCompanyLogo', currentLogoData);
+            
+            // Notify other components that main logo has changed
+            window.dispatchEvent(new CustomEvent('mainCompanyLogoChanged', {
+                detail: { logoUrl: currentLogoData }
+            }));
+            
+        } catch (error) {
+            console.error('Error updating main company logo:', error);
+        }
+    }
+
+    // Update company reports to include logo
+    window.addLogoToReport = function(reportElement) {
+        const logo = localStorage.getItem('mainCompanyLogo') || localStorage.getItem('companyLogo');
+        if (logo) {
+            const reportHeader = reportElement.querySelector('.report-header');
+            if (reportHeader) {
+                const logoImg = document.createElement('img');
+                logoImg.src = logo;
+                logoImg.className = 'report-logo';
+                logoImg.alt = 'Company Logo';
+                reportHeader.insertBefore(logoImg, reportHeader.firstChild);
+            }
+        }
+    };
+
+    // Listen for main company logo changes
+    window.addEventListener('mainCompanyLogoChanged', function(e) {
+        updateLogoInHeader(e.detail.logoUrl);
+    });
+});
+</script>
+</body>
+</html>

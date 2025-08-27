@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Company Setup - Dreamex Datalab HSE</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .setup-container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            max-width: 900px;
+            width: 100%;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .setup-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .setup-header h1 {
+            margin: 0 0 0.5rem 0;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .setup-header p {
+            margin: 0;
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .setup-content {
+            padding: 2rem;
+        }
+
+        .progress-bar {
+            background: #e9ecef;
+            border-radius: 10px;
+            height: 8px;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .setup-step {
+            display: none;
+        }
+
+        .setup-step.active {
+            display: block;
+        }
+
+        .step-title {
+            font-size: 1.5rem;
+            color: #2c3e50;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .setup-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid #e9ecef;
+        }
+
+        .setup-card h3 {
+            margin: 0 0 1rem 0;
+            color: #495057;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .setup-card p {
+            margin: 0 0 1rem 0;
+            color: #6c757d;
+            line-height: 1.5;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: 8px;
+            padding: 1rem;
+            border: 2px solid #e9ecef;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+        }
+
+        .feature-card.selected {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .feature-card h4 {
+            margin: 0 0 0.5rem 0;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .feature-card p {
+            margin: 0;
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #667eea;
+            color: #667eea;
+        }
+
+        .btn-outline:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .checklist {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .checklist li {
+            padding: 0.75rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .checklist li:last-child {
+            border-bottom: none;
+        }
+
+        .checklist li i {
+            color: #28a745;
+            width: 20px;
+        }
+
+        .welcome-message {
+            text-align: center;
+            padding: 2rem 0;
+        }
+
+        .welcome-message i {
+            font-size: 4rem;
+            color: #28a745;
+            margin-bottom: 1rem;
+        }
+
+        .quick-links {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .quick-link {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            text-decoration: none;
+            color: #2c3e50;
+            transition: all 0.3s ease;
+        }
+
+        .quick-link:hover {
+            border-color: #667eea;
+            color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .quick-link i {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .setup-container {
+                margin: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="setup-container">
+        <div class="setup-header">
+            <h1><i class="fas fa-rocket"></i> Welcome to Dreamex Datalab HSE</h1>
+            <p id="companyWelcome">Let's get your company set up!</p>
+        </div>
+
+        <div class="setup-content">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <!-- Step 1: Welcome & Overview -->
+            <div class="setup-step active" id="step1">
+                <h2 class="step-title">
+                    <i class="fas fa-info-circle"></i>
+                    Getting Started
+                </h2>
+
+                <div class="setup-card">
+                    <h3><i class="fas fa-check-circle"></i> Your Account is Ready!</h3>
+                    <p>
+                        Congratulations! Your company account has been successfully created. 
+                        Let's take a few minutes to configure your HSE management system 
+                        to best fit your organization's needs.
+                    </p>
+                </div>
+
+                <div class="setup-card">
+                    <h3><i class="fas fa-clock"></i> This Setup Will Take About 5 Minutes</h3>
+                    <ul class="checklist">
+                        <li><i class="fas fa-check"></i> Configure essential HSE modules</li>
+                        <li><i class="fas fa-check"></i> Set up user roles and permissions</li>
+                        <li><i class="fas fa-check"></i> Choose notification preferences</li>
+                        <li><i class="fas fa-check"></i> Review safety guidelines</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Step 2: Module Selection -->
+            <div class="setup-step" id="step2">
+                <h2 class="step-title">
+                    <i class="fas fa-puzzle-piece"></i>
+                    Choose Your HSE Modules
+                </h2>
+
+                <div class="setup-card">
+                    <h3><i class="fas fa-info-circle"></i> Select the modules your company needs</h3>
+                    <p>
+                        You can always enable or disable modules later from your company settings. 
+                        Start with the essentials and add more as your needs grow.
+                    </p>
+                </div>
+
+                <div class="feature-grid" id="moduleGrid">
+                    <div class="feature-card selected" data-module="training">
+                        <h4><i class="fas fa-graduation-cap"></i> Training Management</h4>
+                        <p>Track employee training, certifications, and competency assessments</p>
+                    </div>
+                    
+                    <div class="feature-card selected" data-module="incidents">
+                        <h4><i class="fas fa-exclamation-triangle"></i> Incident Reporting</h4>
+                        <p>Record, investigate, and track safety incidents and near misses</p>
+                    </div>
+                    
+                    <div class="feature-card selected" data-module="risk">
+                        <h4><i class="fas fa-shield-alt"></i> Risk Assessment</h4>
+                        <p>Identify, assess, and manage workplace risks and hazards</p>
+                    </div>
+                    
+                    <div class="feature-card" data-module="inspections">
+                        <h4><i class="fas fa-search"></i> Safety Inspections</h4>
+                        <p>Schedule and conduct regular safety inspections and audits</p>
+                    </div>
+                    
+                    <div class="feature-card" data-module="permits">
+                        <h4><i class="fas fa-clipboard-check"></i> Permit to Work</h4>
+                        <p>Manage work permits for high-risk activities and confined spaces</p>
+                    </div>
+                    
+                    <div class="feature-card" data-module="environment">
+                        <h4><i class="fas fa-leaf"></i> Environmental Monitoring</h4>
+                        <p>Track environmental metrics, emissions, and compliance</p>
+                    </div>
+                    
+                    <div class="feature-card" data-module="access">
+                        <h4><i class="fas fa-key"></i> Access Control</h4>
+                        <p>Manage facility access requests and visitor management</p>
+                    </div>
+                    
+                    <div class="feature-card" data-module="emergency">
+                        <h4><i class="fas fa-ambulance"></i> Emergency Response</h4>
+                        <p>Emergency procedures, evacuation plans, and crisis management</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3: User Roles -->
+            <div class="setup-step" id="step3">
+                <h2 class="step-title">
+                    <i class="fas fa-users-cog"></i>
+                    Configure User Roles
+                </h2>
+
+                <div class="setup-card">
+                    <h3><i class="fas fa-info-circle"></i> Default roles have been created</h3>
+                    <p>
+                        We've set up standard HSE roles for your organization. You can customize 
+                        these permissions or create additional roles later.
+                    </p>
+                </div>
+
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <h4><i class="fas fa-crown"></i> HSE Manager</h4>
+                        <p>Full access to all HSE modules, reporting, and system administration</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h4><i class="fas fa-user-tie"></i> Supervisor</h4>
+                        <p>Approve requests, conduct inspections, manage team safety activities</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h4><i class="fas fa-hard-hat"></i> Employee</h4>
+                        <p>Submit reports, complete training, access safety information</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h4><i class="fas fa-eye"></i> Observer</h4>
+                        <p>View-only access to reports and dashboards for stakeholders</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 4: Notifications -->
+            <div class="setup-step" id="step4">
+                <h2 class="step-title">
+                    <i class="fas fa-bell"></i>
+                    Notification Preferences
+                </h2>
+
+                <div class="setup-card">
+                    <h3><i class="fas fa-envelope"></i> Email Notifications</h3>
+                    <p>Choose when your team receives email notifications</p>
+                    
+                    <div style="margin-top: 1rem;">
+                        <label style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                            <input type="checkbox" id="emailIncidents" checked>
+                            New incidents and near misses
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                            <input type="checkbox" id="emailTraining" checked>
+                            Training due dates and completions
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                            <input type="checkbox" id="emailInspections" checked>
+                            Inspection schedules and results
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem;">
+                            <input type="checkbox" id="emailReports">
+                            Weekly safety reports and analytics
+                        </label>
+                    </div>
+                </div>
+
+                <div class="setup-card">
+                    <h3><i class="fas fa-mobile-alt"></i> System Alerts</h3>
+                    <p>Configure in-app notifications and alerts</p>
+                    
+                    <div style="margin-top: 1rem;">
+                        <label style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                            <input type="checkbox" id="alertCritical" checked>
+                            Critical safety incidents (immediate)
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                            <input type="checkbox" id="alertOverdue" checked>
+                            Overdue actions and tasks
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem;">
+                            <input type="checkbox" id="alertApprovals" checked>
+                            Pending approvals and reviews
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 5: Complete -->
+            <div class="setup-step" id="step5">
+                <div class="welcome-message">
+                    <i class="fas fa-check-circle"></i>
+                    <h2>Setup Complete!</h2>
+                    <p>Your HSE management system is ready to use. Here are some quick links to get you started:</p>
+                </div>
+
+                <div class="quick-links">
+                    <a href="companyboard.html" class="quick-link">
+                        <i class="fas fa-building"></i>
+                        <strong>Company Board</strong>
+                        <div>View your company overview</div>
+                    </a>
+                    
+                    <a href="users.html" class="quick-link">
+                        <i class="fas fa-users"></i>
+                        <strong>Add Users</strong>
+                        <div>Invite your team members</div>
+                    </a>
+                    
+                    <a href="trainingboard.html" class="quick-link">
+                        <i class="fas fa-graduation-cap"></i>
+                        <strong>Training</strong>
+                        <div>Set up training programs</div>
+                    </a>
+                    
+                    <a href="riskboard.html" class="quick-link">
+                        <i class="fas fa-shield-alt"></i>
+                        <strong>Risk Assessment</strong>
+                        <div>Start identifying risks</div>
+                    </a>
+                </div>
+
+                <div class="setup-card" style="margin-top: 2rem; text-align: center;">
+                    <h3><i class="fas fa-question-circle"></i> Need Help?</h3>
+                    <p>
+                        Check out our <a href="#" style="color: #667eea;">getting started guide</a> or 
+                        <a href="#" style="color: #667eea;">contact support</a> if you need assistance.
+                    </p>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="button" id="prevBtn" class="btn btn-secondary" style="display: none;">
+                    <i class="fas fa-arrow-left"></i> Previous
+                </button>
+                
+                <div style="flex: 1;"></div>
+                
+                <button type="button" id="nextBtn" class="btn btn-primary">
+                    Next <i class="fas fa-arrow-right"></i>
+                </button>
+                
+                <button type="button" id="finishBtn" class="btn btn-primary" style="display: none;">
+                    <i class="fas fa-check"></i> Get Started
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="js/firebase-config.js"></script>
+    <script type="module" src="js/company-setup.js"></script>
+</body>
+</html>

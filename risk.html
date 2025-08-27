@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Risk Submission - Dreamex Datalab HSE</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="css/styles.css">
+    <script type="module" src="js/firebase-config.js"></script>
+    <script type="module" src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js"></script>
+    <style>
+        .form-row {
+            display: flex;
+            margin-right: -15px;
+            margin-left: -15px;
+            flex-wrap: wrap;
+        }
+        
+        .col-md-3 {
+            flex: 0 0 25%;
+            max-width: 25%;
+            padding-right: 15px;
+            padding-left: 15px;
+        }
+        
+        .form-control.risk-extreme { background-color: #dc3545; color: white; }
+        .form-control.risk-high { background-color: #fd7e14; color: white; }
+        .form-control.risk-medium { background-color: #ffc107; color: black; }
+        .form-control.risk-low { background-color: #28a745; color: white; }
+        
+        #existingControlsList, #actionsList {
+            margin-bottom: 10px;
+        }
+        
+        .control-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            gap: 10px;
+        }
+        
+        .control-number {
+            min-width: 30px;
+            text-align: center;
+        }
+        
+        .delete-control-btn {
+            background: none;
+            border: none;
+            color: #dc3545;
+            cursor: pointer;
+        }
+        
+        .no-controls-message {
+            font-style: italic;
+            color: #666;
+            margin: 10px 0;
+        }
+
+        /* Full width form container styles */
+        .form-container {
+            width: 100%;
+            max-width: none;
+            padding: 0 20px;
+        }
+
+        .content {
+            padding: 20px;
+            width: 100%;
+            max-width: none;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        /* Better responsive styling for the form */
+        @media (max-width: 768px) {
+            .col-md-3 {
+                flex: 0 0 100%;
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Left Sidebar -->
+        <nav class="sidebar">
+            <div class="logo">
+                <h2>Dreamex Datalab</h2>
+            </div>
+            <ul class="menu">
+                <li data-feature="home_view"><a href="index.html"><i class="fas fa-home"></i> Home</a></li>
+                <!-- Removed dashboard button -->
+                <li class="menu-dropdown" data-feature="health_view">
+                    <a href="#"><i class="fas fa-medkit"></i> Health</a>
+                    <ul class="submenu">
+                        <li data-feature="health_assessment_view"><a href="health-assessment.html">Assessment</a></li>
+                        <li data-feature="health_consultation_view"><a href="health-consultation.html">Consultation</a></li>
+                        <li data-feature="medical_folder_view"><a href="medical-folder.html">Medical Folder</a></li>
+                    </ul>
+                </li>
+                <li class="menu-dropdown" data-feature="safety_view">
+                    <a href="#" class="active"><i class="fas fa-shield-alt"></i> Safety</a>
+                    <ul class="submenu">
+                        <li data-feature="training_view"><a href="trainingboard.html">Training</a></li>
+                        <li data-feature="risk_view"><a href="riskboard.html" class="active">Risk Management</a></li>
+                        <li data-feature="jsa_view"><a href="jsaboard.html">Job Safety Analysis</a></li>
+                        <li data-feature="ptw_view"><a href="ptwboard.html">Permit to Work</a></li>
+                        <li data-feature="incident_view"><a href="incidentboard.html">Incident Reports</a></li>
+                    </ul>
+                </li>
+                <li class="menu-dropdown" data-feature="environment_view">
+                    <a href="#"><i class="fas fa-leaf"></i> Environment</a>
+                    <ul class="submenu">
+                        <li data-feature="water_view"><a href="waterboard.html">Water Quality</a></li>
+                    </ul>
+                </li>
+                <li class="menu-dropdown" data-feature="security_view">
+                    <a href="#"><i class="fas fa-lock"></i> Security</a>
+                    <ul class="submenu">
+                        <li data-feature="access_view"><a href="accessboard.html">Access Request</a></li>
+                        <li data-feature="removal_view"><a href="removalboard.html">Property Removal</a></li>
+                    </ul>
+                </li>
+                <li data-feature="logistics_view"><a href="#"><i class="fas fa-truck"></i> Logistics</a></li>
+                <li class="menu-dropdown" data-feature="hr_view">
+                    <a href="#"><i class="fas fa-users"></i> HR</a>
+                    <ul class="submenu">
+                        <li data-feature="staff_management_view"><a href="staff.html">Staffing</a></li>
+                    </ul>
+                </li>
+                <li class="menu-dropdown" data-feature="settings_view">
+                    <a href="#"><i class="fas fa-cog"></i> Settings</a>
+                    <ul class="submenu">
+                        <li data-feature="account_settings_view"><a href="account.html">Account Settings</a></li>
+                        <li data-feature="company_management_view"><a href="companyboard.html">Company Management</a></li>
+                        <li data-feature="approval_settings_view"><a href="approval-settings.html">Approval Flow Settings</a></li>
+                        <li data-feature="field_setup_view"><a href="fieldsetup.html">Field Setup</a></li>
+                        <li data-feature="preferences_view"><a href="preferences.html">Preferences</a></li>
+                        <li data-feature="notification_settings_view"><a href="notification-settings.html">Notification Settings</a></li>
+                        <li data-feature="audit_log_view"><a href="auditlog.html"><i class="fas fa-history"></i> Audit Log</a></li>
+                        <li data-feature="user_management_view"><a href="users.html">User & Role Management</a></li>
+                        <li data-feature="role_permissions_view"><a href="roles.html">Role Permissions</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Navigation -->
+            <header class="top-nav">
+                <div class="search-bar">
+                    <input type="text" placeholder="Search...">
+                </div>
+                <div class="top-nav-right">
+                    <div class="notifications">
+                        <button id="notificationBtn" class="notification-btn">
+                            <i class="fas fa-bell"></i>
+                            <span class="notification-badge">0</span>
+                        </button>
+                        <div class="notification-dropdown">
+                            <div class="notification-header">
+                                <h3>Notifications</h3>
+                                <button class="mark-all-read">Mark all as read</button>
+                            </div>
+                            <div class="notification-list">
+                                <!-- Notifications will be dynamically added here -->
+                            </div>
+                        </div>
+                    </div>
+                    <div class="user-profile">
+                        <button id="userProfileBtn" class="profile-btn">
+                            <img src="assets/default-avatar.png" alt="User Avatar">
+                        </button>
+                        <div class="profile-dropdown">
+                            <ul>
+                                <li><a href="account.html"><i class="fas fa-user"></i> Account Settings</a></li>
+                                <li><a href="#"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <div class="content">
+                <div class="content-header">
+                    <h1>Submit Risk Report</h1>
+                </div>
+
+                <div class="form-container">
+                    <form id="riskForm">
+                        <div class="form-group">
+                            <label for="riskID">Risk ID</label>
+                            <input type="text" id="riskID" name="riskID" readonly>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="riskTitle">Risk Title*</label>
+                            <input type="text" id="riskTitle" name="riskTitle" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="hazard">Hazard*</label>
+                            <input type="text" id="hazard" name="hazard" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="hazardType">Hazard Type*</label>
+                            <select id="hazardType" name="hazardType" required>
+                                <option value="">Select Hazard Type</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="riskCategory">Risk Category*</label>
+                            <select id="riskCategory" name="riskCategory" required>
+                                <option value="">Select Risk Category</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="department">Department*</label>
+                            <select id="department" name="department" required>
+                                <option value="">Select Department</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="location">Location*</label>
+                            <select id="location" name="location" required>
+                                <option value="">Select Location</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="dateIdentified">Date Identified*</label>
+                            <input type="date" id="dateIdentified" name="dateIdentified" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="description">Risk Description*</label>
+                            <textarea id="description" name="description" required></textarea>
+                        </div>                        <div class="form-group">
+                            <label for="requestor">Requestor</label>
+                            <input type="text" id="requestor" name="requestor" class="form-control" required readonly>
+                        </div>
+
+                        <h3>Inherent Risk Assessment (Before Controls)</h3>
+                        <div class="form-row">
+                            <div class="form-group col-md-3">
+                                <label for="inherentLikelihood">Likelihood*</label>
+                                <select id="inherentLikelihood" name="inherentLikelihood" required>
+                                    <option value="">Select</option>
+                                    <option value="1">1 - Rare</option>
+                                    <option value="2">2 - Unlikely</option>
+                                    <option value="3">3 - Possible</option>
+                                    <option value="4">4 - Likely</option>
+                                    <option value="5">5 - Almost Certain</option>
+                                </select>
+                            </div>
+                            <div class="form-group col-md-3">
+                                <label for="inherentImpact">Impact*</label>
+                                <select id="inherentImpact" name="inherentImpact" required>
+                                    <option value="">Select</option>
+                                    <option value="1">1 - Negligible</option>
+                                    <option value="2">2 - Minor</option>
+                                    <option value="3">3 - Moderate</option>
+                                    <option value="4">4 - Major</option>
+                                    <option value="5">5 - Catastrophic</option>
+                                </select>
+                            </div>
+                            <div class="form-group col-md-3">
+                                <label for="inherentRating">Rating</label>
+                                <input type="text" id="inherentRating" readonly>
+                            </div>
+                            <div class="form-group col-md-3">
+                                <label for="inherentLevel">Risk Level</label>
+                                <input type="text" id="inherentLevel" readonly>
+                            </div>
+                        </div>
+
+                        <h3>Controls and Mitigation</h3>
+                        <div class="form-group">
+                            <label for="riskStrategy">Risk Strategy*</label>
+                            <select id="riskStrategy" name="riskStrategy" required>
+                                <option value="">Select Strategy</option>
+                                <option value="avoid">Avoid</option>
+                                <option value="transfer">Transfer</option>
+                                <option value="mitigate">Mitigate</option>
+                                <option value="accept">Accept</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Existing Controls</label>
+                            <div id="existingControlsList"></div>
+                            <button type="button" class="btn btn-secondary" id="addControlBtn">
+                                <i class="fas fa-plus"></i> Add Control
+                            </button>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Action Plan</label>
+                            <div id="actionsList"></div>
+                            <button type="button" class="btn btn-secondary" id="addActionBtn">
+                                <i class="fas fa-plus"></i> Add Action
+                            </button>
+                        </div>
+
+                        <h3>Residual Risk Assessment (After Controls)</h3>
+                        <div class="form-row">
+                            <div class="form-group col-md-3">
+                                <label for="residualLikelihood">Likelihood*</label>
+                                <select id="residualLikelihood" name="residualLikelihood" required>
+                                    <option value="">Select</option>
+                                    <option value="1">1 - Rare</option>
+                                    <option value="2">2 - Unlikely</option>
+                                    <option value="3">3 - Possible</option>
+                                    <option value="4">4 - Likely</option>
+                                    <option value="5">5 - Almost Certain</option>
+                                </select>
+                            </div>
+                            <div class="form-group col-md-3">
+                                <label for="residualImpact">Impact*</label>
+                                <select id="residualImpact" name="residualImpact" required>
+                                    <option value="">Select</option>
+                                    <option value="1">1 - Negligible</option>
+                                    <option value="2">2 - Minor</option>
+                                    <option value="3">3 - Moderate</option>
+                                    <option value="4">4 - Major</option>
+                                    <option value="5">5 - Catastrophic</option>
+                                </select>
+                            </div>
+                            <div class="form-group col-md-3">
+                                <label for="residualRating">Rating</label>
+                                <input type="text" id="residualRating" readonly>
+                            </div>
+                            <div class="form-group col-md-3">
+                                <label for="residualLevel">Risk Level</label>
+                                <input type="text" id="residualLevel" readonly>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="attachments">Attachments</label>
+                            <input type="file" id="attachments" name="attachments" multiple>
+                            <div id="fileList"></div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="button" id="resetBtn" class="btn">Reset</button>
+                            <button type="button" class="btn" onclick="window.location.href='riskboard.html'">Cancel</button>
+                            <button type="submit" id="submitBtn" class="btn btn-approve">Submit Risk Report</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>    <script type="module" src="js/auth.js"></script>
+    <script type="module" src="js/roles.js"></script>
+    <script type="module" src="js/notifications.js"></script>
+    <script type="module" src="js/main.js"></script>
+    <script type="module" src="js/task-integration.js"></script>
+    <script type="module" src="js/risk.js"></script>
+    <script type="module">
+        document.getElementById('riskForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            const riskData = {
+                riskID: document.getElementById('riskID').value,
+                riskTitle: document.getElementById('riskTitle').value,
+                hazard: document.getElementById('hazard').value,
+                hazardType: document.getElementById('hazardType').value,
+                riskCategory: document.getElementById('riskCategory').value,
+                department: document.getElementById('department').value,
+                location: document.getElementById('location').value,
+                dateIdentified: document.getElementById('dateIdentified').value,
+                description: document.getElementById('description').value,
+                requestor: document.getElementById('requestor').value,
+                inherentLikelihood: document.getElementById('inherentLikelihood').value,
+                inherentImpact: document.getElementById('inherentImpact').value,
+                inherentRating: document.getElementById('inherentRating').value,
+                inherentLevel: document.getElementById('inherentLevel').value,
+                riskStrategy: document.getElementById('riskStrategy').value,
+                residualLikelihood: document.getElementById('residualLikelihood').value,
+                residualImpact: document.getElementById('residualImpact').value,
+                residualRating: document.getElementById('residualRating').value,
+                residualLevel: document.getElementById('residualLevel').value
+            };
+            // Handle form submission logic here
+        });
+    </script>
+</body>
+</html>
